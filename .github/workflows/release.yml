@@ -55,10 +55,13 @@ jobs:
           notes = changelog[match.end():].split('\n## ', 1)[0].strip()
           if not notes:
               raise SystemExit('The release changelog section is empty')
-          readme = (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
-                    f'/blob/{tag}/README.md')
-          notes += (f'\n\n[Установка и управление]({readme}).\n\n'
-                    'Скопируйте содержимое SD из ZIP в корень карты. '
+          docs = (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
+                  f'/blob/{tag}')
+          notes += (f'\n\n---\n\n[Installation and controls]({docs}/README.md) · '
+                    f'[Установка и управление]({docs}/README.ru.md)\n\n'
+                    'Copy the BIN and SYS folders from SD in the ZIP to the root of your card, '
+                    'replacing existing files. Requires esxDOS 0.8.5 or later.\n\n'
+                    'Скопируйте папки BIN и SYS из SD в ZIP в корень карты с заменой файлов. '
                     'Требуется esxDOS 0.8.5 или новее.\n')
           Path('build').mkdir(exist_ok=True)
           Path('build/release-notes.md').write_text(notes, encoding='utf-8')
