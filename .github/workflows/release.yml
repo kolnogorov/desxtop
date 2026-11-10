@@ -1,0 +1,137 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # sjasmplus v1.18.2: same assembler version used for the first release.
+      SJASMPLUS_COMMIT: f70cd881d1ba136f25b1d026f099ebfb5c4319bc
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Validate tag and prepare release notes
+        id: version
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import re
+
+          version = Path('VERSION').read_text(encoding='utf-8').strip()
+          if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+              raise SystemExit('VERSION must contain MAJOR.MINOR.PATCH')
+          tag = os.environ['GITHUB_REF_NAME']
+          if os.environ['GITHUB_REF_TYPE'] != 'tag' or tag != f'v{version}':
+              raise SystemExit(f'Run this workflow on tag v{version}, matching VERSION; got {tag}')
+
+          changelog = Path('CHANGELOG.md').read_text(encoding='utf-8')
+          match = re.search(r'^## ' + re.escape(version) + r'(?:[ \t].*)?$', changelog, re.M)
+          if match is None:
+              raise SystemExit(f'CHANGELOG.md needs a section: ## {version}')
+          notes = changelog[match.end():].split('\n## ', 1)[0].strip()
+          if not notes:
+              raise SystemExit('The release changelog section is empty')
+          readme = (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
+                    f'/blob/{tag}/README.md')
+          notes += (f'\n\n[Установка и управление]({readme}).\n\n'
+                    'Скопируйте содержимое SD из ZIP в корень карты. '
+                    'Требуется esxDOS 0.8.5 или новее.\n')
+          Path('build').mkdir(exist_ok=True)
+          Path('build/release-notes.md').write_text(notes, encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'version={version}\n')
+          PY
+
+      - name: Build pinned sjasmplus
+        shell: bash
+        run: |
+          assembler_dir="$RUNNER_TEMP/sjasmplus"
+          git init "$assembler_dir"
+          git -C "$assembler_dir" remote add origin https://github.com/z00m128/sjasmplus.git
+          git -C "$assembler_dir" fetch --depth 1 origin "$SJASMPLUS_COMMIT"
+          git -C "$assembler_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$assembler_dir" rev-parse HEAD)" = "$SJASMPLUS_COMMIT"
+          make -C "$assembler_dir" -j2
+          echo "SJASMPLUS=$assembler_dir/sjasmplus" >> "$GITHUB_ENV"
+
+      - name: Build and package desxtop
+        shell: bash
+        run: |
+          python tools/build.py
+          python tools/package.py
+          cd build/release
+          sha256sum --check *.zip.sha256
+
+      - name: Verify bundled source rebuild
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+          import zipfile
+
+          root = Path.cwd()
+          archive = root / 'build/release' / f"desxtop-{os.environ['RELEASE_VERSION']}.zip"
+          with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(archive) as bundle:
+              for name in bundle.namelist():
+                  if name.startswith('SOURCE/'):
+                      bundle.extract(name, temp)
+              source = Path(temp) / 'SOURCE'
+              subprocess.run([sys.executable, 'tools/build.py'], cwd=source, check=True)
+              for name in ('DSX', 'DESXTOP.BIN', 'NMI.SYS'):
+                  if (source / 'build/bin' / name).read_bytes() != (root / 'build/bin' / name).read_bytes():
+                      raise SystemExit(f'Source rebuild differs: {name}')
+          print('Bundled source rebuild matches all three binaries')
+          PY
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          archive="build/release/desxtop-$RELEASE_VERSION.zip"
+          # Resume an interrupted draft upload; never overwrite a published release.
+          if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft'); then
+            if [ "$draft" != true ]; then
+              echo "Release $GITHUB_REF_NAME is already published. Use a new version and tag."
+              exit 1
+            fi
+            gh release upload "$GITHUB_REF_NAME" "$archive" "$archive.sha256" --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false \
+              --title "desxtop $RELEASE_VERSION" --notes-file build/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
+              --verify-tag --title "desxtop $RELEASE_VERSION" \
+              --notes-file build/release-notes.md
+          fi
