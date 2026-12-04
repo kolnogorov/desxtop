@@ -13,7 +13,7 @@ Long filenames · fast search · file launching
 ![esxDOS](https://img.shields.io/badge/esxDOS-0.8.5%2B-yellow)
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
-[Installation](#installation) · [Controls](#controls) · [Usage](#usage) · [esxDOS developer guide (HTML)](esxdos.html#en)
+[Installation](#installation) · [Controls](#controls) · [Usage](#usage) · [esxDOS developer guide](https://kolnogorov.github.io/desxtop/esxdos.html#en)
 
 </div>
 

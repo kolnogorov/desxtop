@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{t
 <p>Это результат самой команды FIRST. Системный вызов начинает запись с атрибута, без добавленного признака. <a href="#api-запись-каталога">Разбор F_READDIR</a></p>
 </section><section id="api" data-peer="en-api"><h2 id="api-системные-вызовы-и-регистры" data-peer="en-api-system-calls-and-registers">Системные вызовы и регистры</h2>
 <p>Числа с префиксом <code>#</code> шестнадцатеричные. Чтобы вызвать службу esxDOS, выполните <code>RST #08</code> и поместите <strong>один байт номера службы сразу после инструкции</strong>. Для открытия файла получаются два байта машинного кода <code>CF 9A</code>. В исследованных файловых вызовах сначала проверяйте Carry. При установленном флаге <code>A</code> содержит код ошибки. При сброшенном флаге смысл <code>A</code> зависит от операции. Например, после открытия это дескриптор, после чтения каталога ноль означает конец списка.</p>
-<p>Для файловых вызовов с адресом пути или буфера ниже используется обозначение <strong>P</strong>. В dot-команде адрес передают через <code>HL</code>, при внешнем вызове из обычной RAM используется <code>IX</code>. Один фрагмент для обоих случаев загружает <code>HL</code>, затем выполняет <code>PUSH HL / POP IX</code>. Этот способ проверен в загрузчике и ядре desxtop. Для вызовов с особыми аргументами, например <code>F_SEEK</code>, регистры указаны отдельно. Рабочие регистры, нужные после вызова, сохраняйте в вызывающем коде. Возвращаемые значения в таблицах относятся непосредственно к RST, у C-обёртки z88dk они могут быть переложены в другие регистры. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">Реализация макроса</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">Обёртка F_OPENDIR</a></p>
+<p>Адрес строки или буфера в dot-команде передают в <code>HL</code>. При внешнем вызове esxDOS из основной памяти адрес передают в <code>IX</code>. В desxtop один и тот же код работает в обоих случаях: он загружает адрес в <code>HL</code> и копирует его в <code>IX</code> командами <code>PUSH HL</code>, <code>POP IX</code>. Для вызовов с особыми аргументами, например <code>F_SEEK</code>, регистры указаны отдельно. Рабочие регистры, нужные после вызова, сохраняйте в вызывающем коде. Возвращаемые значения в таблицах относятся непосредственно к RST, у C-обёртки z88dk они могут быть переложены в другие регистры. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">Реализация макроса</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">Обёртка F_OPENDIR</a></p>
 <p><strong>Диск, устройство и дескриптор — три разных аргумента.</strong> Для пути <code>A='*'</code> выбирает текущий диск, а <code>A='$'</code> — системный. Например, с системного диска можно открыть <code>/BIN/SNAPLOAD</code>, даже если пользователь просматривает другой том. После успешного открытия сохраните полученный дескриптор из <code>A</code>. Для последующих <code>F_READ</code>, <code>F_WRITE</code> и <code>F_CLOSE</code> подставляйте его, а для чтения секторов используйте номер устройства из <code>F_FSTAT</code>.</p>
 <h3 id="api-файлы-и-каталоги" data-peer="en-api-files-and-directories">Файлы и каталоги</h3>
 <table>
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{t
 <tr class="odd">
 <td><code>#9A</code></td>
 <td data-label="Вызов">F_OPEN</td>
-<td data-label="Вход">A = диск, B = режим, P → путь с завершающим нулём</td>
+<td data-label="Вход">A = диск, B = режим, адрес строки пути (с нулём в конце) в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">A = дескриптор файла</td>
 </tr>
 <tr class="even">
@@ -68,13 +68,13 @@ table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{t
 <tr class="odd">
 <td><code>#9D</code></td>
 <td data-label="Вызов">F_READ</td>
-<td data-label="Вход">A = дескриптор, BC = запрошено байт, P → буфер</td>
+<td data-label="Вход">A = дескриптор, BC = запрошено байт, адрес буфера для чтения в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">BC = фактически прочитано. При чтении заголовка отдельно сверяйте длину</td>
 </tr>
 <tr class="even">
 <td><code>#9E</code></td>
 <td data-label="Вызов">F_WRITE</td>
-<td data-label="Вход">A = дескриптор, BC = длина, P → данные</td>
+<td data-label="Вход">A = дескриптор, BC = длина, адрес записываемых данных в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">BC = фактически записано. Для полной записи требуется совпадение длин</td>
 </tr>
 <tr class="odd">
@@ -86,41 +86,51 @@ table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{t
 <tr class="even">
 <td><code>#A1</code></td>
 <td data-label="Вызов">F_FSTAT</td>
-<td data-label="Вход">A = открытый дескриптор, P → буфер</td>
+<td data-label="Вход">A = открытый дескриптор, адрес буфера для сведений о файле в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">В опыте с каталогом байты 0 и 1 содержат диск и устройство. Выделите память под всю структуру</td>
 </tr>
 <tr class="odd">
 <td><code>#A3</code></td>
 <td data-label="Вызов">F_OPENDIR</td>
-<td data-label="Вход">A = диск, B=0, P → путь</td>
+<td data-label="Вход">A = диск, B=0, адрес строки пути в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">A = дескриптор каталога. B=0 выбирает обычную запись без дополнительного BASIC-заголовка</td>
 </tr>
 <tr class="even">
 <td><code>#A4</code></td>
 <td data-label="Вызов">F_READDIR</td>
-<td data-label="Вход">A = дескриптор каталога, P → буфер</td>
+<td data-label="Вход">A = дескриптор каталога, адрес буфера для записи каталога в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">При CF=0 различайте A=0 (конец) и A≠0 (получена запись)</td>
 </tr>
 <tr class="odd">
 <td><code>#A8</code></td>
 <td data-label="Вызов">F_GETCWD</td>
-<td data-label="Вход">A = диск, P → буфер</td>
+<td data-label="Вход">A = диск, адрес буфера для текущего пути в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">Текущий путь с завершающим нулём. Параметра длины у этого вызова нет</td>
 </tr>
 <tr class="even">
 <td><code>#A9</code></td>
 <td data-label="Вызов">F_CHDIR</td>
-<td data-label="Вход">A = диск, P → путь</td>
+<td data-label="Вход">A = диск, адрес строки пути в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">Меняет текущий каталог. В проверенном варианте используются компоненты 8.3, в том числе <code>..</code></td>
 </tr>
 <tr class="odd">
 <td><code>#AA</code></td>
 <td data-label="Вызов">F_MKDIR</td>
-<td data-label="Вход">A = диск, P → путь</td>
+<td data-label="Вход">A = диск, адрес строки пути в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов)</td>
 <td data-label="Успех и особенности">Создаёт каталог. У уже существующего каталога возможен ответ об ошибке</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Пример F_READ в dot-команде.</strong> При входе в подпрограмму в <code>A</code> уже лежит дескриптор открытого файла. Она читает до 16 байт в <code>buffer</code>. При успешном возврате <code>BC</code> содержит число прочитанных байтов. При ошибке установлен Carry, код ошибки находится в <code>A</code>.</p>
+<pre class="asm"><code>read16:
+    ld hl,buffer
+    ld bc,16
+    rst #08
+    db #9D      ; F_READ
+    ret
+buffer:
+    ds 16</code></pre>
+<p>Для вызова из основной памяти замените <code>LD HL,buffer</code> на <code>LD IX,buffer</code>.</p>
 <p>Три использованных режима <code>F_OPEN</code> дают разные результаты для существующего файла. <code>B=#01</code> открывает его для чтения. <code>B=#0A</code> открывает для записи с созданием при отсутствии и сохраняет старую длину, если запись короче. <code>B=#0E</code> открывает для записи с созданием или усечением. Последнее существенно при повторной записи образа меньшего размера. В этих режимах путь передаётся как ASCIIZ, расширение и точка входят в строку. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/scl.inc">Примеры открытия и закрытия</a></p>
 <p>Если после ошибки чтения предстоит закрыть дескриптор, сохраните <code>AF</code> до <code>F_CLOSE</code>. Иначе результат закрытия затрёт исходную причину сбоя. В таблице символов примера Bob Fossil кодам <strong>5, 6, 9, 20</strong> (десятичным) соответствуют отсутствие файла или каталога, ошибка ввода-вывода, заполненный диск и отсутствие системной функции. Последнее значение наблюдалось при запросе версии на 0.8.5 и 0.8.6. Это лишь несколько кодов, встречающихся в описываемых сценариях.</p>
 <h3 id="api-запись-каталога" data-peer="en-api-directory-entry-layout">Запись каталога</h3>
@@ -144,12 +154,12 @@ table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{t
 <tr class="even">
 <td><code>#81</code></td>
 <td data-label="Назначение в исследованной последовательности">DISK_READ</td>
-<td data-label="Аргументы и результат">A = устройство, BC = старшее слово номера блока, DE = младшее, P → приёмник. На тестовых томах один блок равен 512 байтам</td>
+<td data-label="Аргументы и результат">A = устройство, BC = старшее слово номера блока, DE = младшее, адрес буфера для сектора в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов). На тестовых томах один блок равен 512 байтам</td>
 </tr>
 <tr class="odd">
 <td><code>#84</code></td>
 <td data-label="Назначение в исследованной последовательности">DISK_INFO</td>
-<td data-label="Аргументы и результат">A=0, P → список устройств. По описанию z88dk запись занимает 6 байт (устройство, флаги, размер в блоках), нулевой первый байт завершает список</td>
+<td data-label="Аргументы и результат">A=0, адрес буфера для списка устройств в <code>HL</code> (dot-команда) или <code>IX</code> (внешний вызов). По описанию z88dk запись занимает 6 байт (устройство, флаги, размер в блоках), нулевой первый байт завершает список</td>
 </tr>
 <tr class="even">
 <td><code>#85</code></td>
@@ -484,7 +494,7 @@ entry:  ds 64           ; B=0, short directory entry, no BASIC header
 <p>FIRST adds the leading flag to its own output. The entry returned by the system call begins with the attribute byte. <a href="#en-api-directory-entry-layout">F_READDIR entry layout</a></p>
 </section><section id="en-api" data-peer="api"><h2 id="en-api-system-calls-and-registers" data-peer="api-системные-вызовы-и-регистры">System calls and registers</h2>
 <p>A <code>#</code> prefix denotes hexadecimal. To invoke an esxDOS service, execute <code>RST #08</code> and place the <strong>one-byte service number immediately after the instruction</strong>. Opening a file, for example, takes the two machine-code bytes <code>CF 9A</code>. For the file calls described here, check Carry first. If set, <code>A</code> holds the error code. If clear, the meaning of <code>A</code> depends on the call. Opening a file returns a handle. Reading a directory returns zero at the end of the listing.</p>
-<p>In the tables, <strong>P</strong> denotes a pointer to a path or buffer. A dot command passes the pointer in <code>HL</code>. An external call from main RAM uses <code>IX</code>. To use the same code in both contexts, load <code>HL</code>, then execute <code>PUSH HL / POP IX</code>. This was tested in the desxtop loader and core. Calls with a different argument convention, such as <code>F_SEEK</code>, list the registers explicitly. Save any working registers that the caller will need afterwards. The tables give the register values returned by RST itself. A z88dk C wrapper may move them to other registers. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">desxtop macro</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">F_OPENDIR wrapper</a></p>
+<p>In a dot command, put the address of the string or buffer in <code>HL</code>. For an external esxDOS call from main RAM, put the address in <code>IX</code>. The same code works in both contexts in desxtop by loading the address into <code>HL</code> and copying it to <code>IX</code> with <code>PUSH HL</code> and <code>POP IX</code>. Calls with a different argument convention, such as <code>F_SEEK</code>, list the registers explicitly. Save any working registers that the caller will need afterwards. The tables give the register values returned by RST itself. A z88dk C wrapper may move them to other registers. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">desxtop macro</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">F_OPENDIR wrapper</a></p>
 <p><strong>Drive, device and handle identify different things.</strong> For a path, <code>A='*'</code> selects the current drive and <code>A='$'</code> selects the system drive. This lets you open <code>/BIN/SNAPLOAD</code> on the system drive even while the user is browsing another volume. After opening a file, save the handle returned in <code>A</code>. Pass that handle back to <code>F_READ</code>, <code>F_WRITE</code> and <code>F_CLOSE</code>. For sector reads, use the device number obtained from <code>F_FSTAT</code>.</p>
 <h3 id="en-api-files-and-directories" data-peer="api-файлы-и-каталоги">Files and directories</h3>
 <table>
@@ -500,7 +510,7 @@ entry:  ds 64           ; B=0, short directory entry, no BASIC header
 <tr class="odd">
 <td><code>#9A</code></td>
 <td data-label="Call">F_OPEN</td>
-<td data-label="Input">A = drive, B = mode, P → NUL-terminated path</td>
+<td data-label="Input">A = drive, B = mode, address of the NUL-terminated path in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">A = file handle</td>
 </tr>
 <tr class="even">
@@ -512,13 +522,13 @@ entry:  ds 64           ; B=0, short directory entry, no BASIC header
 <tr class="odd">
 <td><code>#9D</code></td>
 <td data-label="Call">F_READ</td>
-<td data-label="Input">A = handle, BC = bytes requested, P → buffer</td>
+<td data-label="Input">A = handle, BC = bytes requested, destination buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">BC = bytes actually read. When reading a header, check the length separately</td>
 </tr>
 <tr class="even">
 <td><code>#9E</code></td>
 <td data-label="Call">F_WRITE</td>
-<td data-label="Input">A = handle, BC = length, P → data</td>
+<td data-label="Input">A = handle, BC = length, address of the data to write in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">BC = bytes actually written. Compare it with the requested length</td>
 </tr>
 <tr class="odd">
@@ -530,41 +540,51 @@ entry:  ds 64           ; B=0, short directory entry, no BASIC header
 <tr class="even">
 <td><code>#A1</code></td>
 <td data-label="Call">F_FSTAT</td>
-<td data-label="Input">A = open handle, P → buffer</td>
+<td data-label="Input">A = open handle, file status buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">For the directory tested, bytes 0 and 1 held the drive and device. Allocate room for the whole structure</td>
 </tr>
 <tr class="odd">
 <td><code>#A3</code></td>
 <td data-label="Call">F_OPENDIR</td>
-<td data-label="Input">A = drive, B=0, P → path</td>
+<td data-label="Input">A = drive, B=0, path address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">A = directory handle. B=0 selects an ordinary entry without the optional BASIC header</td>
 </tr>
 <tr class="even">
 <td><code>#A4</code></td>
 <td data-label="Call">F_READDIR</td>
-<td data-label="Input">A = directory handle, P → buffer</td>
+<td data-label="Input">A = directory handle, directory entry buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">With CF=0, A=0 means end of directory. A nonzero value means an entry was returned</td>
 </tr>
 <tr class="odd">
 <td><code>#A8</code></td>
 <td data-label="Call">F_GETCWD</td>
-<td data-label="Input">A = drive, P → buffer</td>
+<td data-label="Input">A = drive, current path buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">Returns the NUL-terminated current path. The call takes no buffer length</td>
 </tr>
 <tr class="even">
 <td><code>#A9</code></td>
 <td data-label="Call">F_CHDIR</td>
-<td data-label="Input">A = drive, P → path</td>
+<td data-label="Input">A = drive, path address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">Changes the current directory. The tested implementation uses short path components, including <code>..</code></td>
 </tr>
 <tr class="odd">
 <td><code>#AA</code></td>
 <td data-label="Call">F_MKDIR</td>
-<td data-label="Input">A = drive, P → path</td>
+<td data-label="Input">A = drive, path address in <code>HL</code> (dot command) or <code>IX</code> (external call)</td>
 <td data-label="Result and notes">Creates a directory. An existing directory may cause an error</td>
 </tr>
 </tbody>
 </table>
+<p><strong>F_READ in a dot command.</strong> On entry to this routine, <code>A</code> holds an open file handle. The routine reads up to 16 bytes into <code>buffer</code>. On success, <code>BC</code> holds the number of bytes read. On error, Carry is set and <code>A</code> holds the error code.</p>
+<pre class="asm"><code>read16:
+    ld hl,buffer
+    ld bc,16
+    rst #08
+    db #9D      ; F_READ
+    ret
+buffer:
+    ds 16</code></pre>
+<p>For an external call from main RAM, use <code>LD IX,buffer</code> in place of <code>LD HL,buffer</code>.</p>
 <p>Three <code>F_OPEN</code> modes were used. <code>B=#01</code> opens an existing file for reading. <code>B=#0A</code> opens a file for writing and creates it if necessary. Writing fewer bytes than an existing file contains leaves its original length intact. <code>B=#0E</code> creates a file or truncates an existing one before writing. This matters when replacing a disk image with a smaller one. In these modes the path is an ASCIIZ string, including the dot and extension. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/scl.inc">Open and close examples</a></p>
 <p>If a failed read is followed by <code>F_CLOSE</code>, save <code>AF</code> before closing the handle so you can report the original error. Bob Fossil’s example assigns decimal codes <strong>5, 6, 9 and 20</strong> to a missing file or directory, an I/O error, a full drive and an unavailable system call, respectively. Code 20 was observed when querying the version on 0.8.5 and 0.8.6. These are selected codes relevant to the examples.</p>
 <h3 id="en-api-directory-entry-layout" data-peer="api-запись-каталога">Directory entry layout</h3>
@@ -588,12 +608,12 @@ entry:  ds 64           ; B=0, short directory entry, no BASIC header
 <tr class="even">
 <td><code>#81</code></td>
 <td data-label="Use in the tested sequence">DISK_READ</td>
-<td data-label="Arguments and result">A = device, BC = high word of block number, DE = low word, P → destination. A block on the test volumes was 512 bytes</td>
+<td data-label="Arguments and result">A = device, BC = high word of block number, DE = low word, sector buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call). A block on the test volumes was 512 bytes</td>
 </tr>
 <tr class="odd">
 <td><code>#84</code></td>
 <td data-label="Use in the tested sequence">DISK_INFO</td>
-<td data-label="Arguments and result">A=0, P → device list. z88dk describes a six-byte record containing the device, flags and size in blocks. A zero first byte ends the list</td>
+<td data-label="Arguments and result">A=0, device list buffer address in <code>HL</code> (dot command) or <code>IX</code> (external call). z88dk describes a six-byte record containing the device, flags and size in blocks. A zero first byte ends the list</td>
 </tr>
 <tr class="even">
 <td><code>#85</code></td>

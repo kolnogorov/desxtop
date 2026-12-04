@@ -13,7 +13,7 @@
 ![esxDOS](https://img.shields.io/badge/esxDOS-0.8.5%2B-yellow)
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
-[Установка](#установка) · [Управление](#управление) · [Использование](#использование) · [Справочник разработчика esxDOS (HTML)](esxdos.html)
+[Установка](#установка) · [Управление](#управление) · [Использование](#использование) · [Справочник разработчика esxDOS](https://kolnogorov.github.io/desxtop/esxdos.html)
 
 </div>
 

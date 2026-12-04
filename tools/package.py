@@ -56,7 +56,9 @@ def package_into(dest):
     # The same user guide is available at the archive root; its images and
     # supplementary documents live alongside the bundled source.
     for guide_name in ('README.md','README.ru.md'):
-        guide=(dest/guide_name).read_text(encoding='utf-8')
+        guide=(dest/guide_name).read_text(encoding='utf-8').replace(
+            '(https://kolnogorov.github.io/desxtop/esxdos.html', '(esxdos.html')
+        (dest/'SOURCE'/guide_name).write_text(guide,encoding='utf-8')
         guide=guide.replace('(assets/', '(SOURCE/assets/')
         for name in ('NOTICE.md','CHANGELOG.md','esxdos.html'):
             guide=guide.replace(f'({name})', f'(SOURCE/{name})')
