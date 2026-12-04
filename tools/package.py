@@ -39,7 +39,7 @@ def package_into(dest):
         'SOURCE/README.ru.md':ROOT/'README.ru.md',
         'SOURCE/.github/workflows/release.yml':ROOT/'.github/workflows/release.yml',
     }
-    for name in ('VERSION','LICENSE','NOTICE.md','CHANGELOG.md','.gitignore','.gitattributes'):
+    for name in ('VERSION','LICENSE','NOTICE.md','CHANGELOG.md','esxdos.html','.gitignore','.gitattributes'):
         files['SOURCE/'+name]=ROOT/name
     for name in ('build.py','font.py','package.py'):
         files['SOURCE/tools/'+name]=ROOT/'tools'/name
@@ -58,8 +58,9 @@ def package_into(dest):
     for guide_name in ('README.md','README.ru.md'):
         guide=(dest/guide_name).read_text(encoding='utf-8')
         guide=guide.replace('(assets/', '(SOURCE/assets/')
-        for name in ('NOTICE.md','CHANGELOG.md'):
+        for name in ('NOTICE.md','CHANGELOG.md','esxdos.html'):
             guide=guide.replace(f'({name})', f'(SOURCE/{name})')
+            guide=guide.replace(f'({name}#', f'(SOURCE/{name}#')
         (dest/guide_name).write_text(guide,encoding='utf-8')
     manifest={name:{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
               for name,p in files.items() if name.startswith('SD/')}

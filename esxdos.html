@@ -1,0 +1,935 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>esxDOS на ZX Spectrum — справочник разработчика</title><style>:root{color-scheme:light dark;--paper:#fbfaf7;--text:#20262a;--ink:#172e3c;--link:#075d73;--muted:#4a626b;--line:#c9d1cf;--tint:#edf1ed;--code:#e7eeed;--panel:#fff;--stripe:#118091}
+@media(prefers-color-scheme:dark){:root{--paper:#151b20;--text:#e3e7e9;--ink:#eff4ed;--link:#8ddde5;--muted:#a9bcc3;--line:#3a4b51;--tint:#202b30;--code:#28353c;--panel:#1b2228;--stripe:#7ccbd3}}
+*{box-sizing:border-box}html{scroll-padding-top:4rem;-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--text);font:1.0625rem/1.65 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar div,.reader{max-width:54rem;margin:auto;padding-inline:clamp(1rem,4vw,2.6rem)}
+.bar div{display:flex;align-items:center;justify-content:space-between;min-height:3rem}.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:.92rem}.logo{color:var(--ink);text-decoration:none}.logo::before{content:"";width:1.4rem;height:.65rem;margin-right:.55rem;background:linear-gradient(115deg,#cc4549 0 25%,#e0ad3b 25% 50%,#439669 50% 75%,#398da6 75%)}
+.reader{padding-bottom:4rem}section{margin-top:3rem;border-top:1px solid var(--line);padding-top:2rem}.intro{margin-top:0;border:0;padding-top:2rem}
+h1,h2,h3,h4{line-height:1.2;color:var(--ink);text-wrap:balance}h1{font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.045em;margin:.2rem 0 1.2rem}section>h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:.4rem 0 1rem}
+h3,.intro>h2,nav h2,.source h2{font-size:1.5rem;margin:1.65rem 0 .65rem}h4{font-size:1.16rem;margin:1.4rem 0 .55rem}p,ol,ul{margin:.85em 0}.kicker{font-size:.875rem;letter-spacing:.045em;font-weight:700;color:var(--muted);margin:0}
+a{color:var(--link);text-underline-offset:.18em}a:focus-visible{outline:2px solid var(--link);outline-offset:3px}ol,ul{padding-left:1.45rem}li+li{margin-top:.45rem}
+nav ul{list-style:none;padding:0;border-block-start:1px solid var(--line)}nav li+li{margin:0}nav a{display:block;padding:.68em .15em;text-decoration:none;border-bottom:1px solid var(--line);font-weight:650}nav a small{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;font-weight:400;margin:.2rem 0}
+code{font: .89em/1.5 ui-monospace,Consolas,monospace;background:var(--code);padding:.06em .22em;border-radius:.2em}
+pre{background:var(--tint);border-inline-start:3px solid var(--stripe);padding:.9rem;max-width:100%;margin:1rem 0;overflow-x:auto;tab-size:4}pre code{font-size:.85rem;padding:0;background:none;overflow-wrap:normal;white-space:pre}
+table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0}th,td{text-align:start;vertical-align:top;padding:.65rem .6rem;border-bottom:1px solid var(--line)}th{background:var(--tint);color:var(--ink);font-weight:650}
+@media screen and (max-width:43rem){section{margin-top:2.2rem;padding-top:1.6rem}table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{border:1px solid var(--line);border-radius:.5rem;padding:.7rem .85rem;margin:.7rem 0;background:var(--panel)}td{border:0;padding:0}td+td{margin-top:.4rem}td:first-child{color:var(--ink);font-weight:700}td[data-label]::before{content:attr(data-label);display:block;font-weight:600;font-size:.8rem;color:var(--muted)}pre{padding:.65rem}}
+@media print{.bar{display:none}body{background:white;color:black;font-size:10pt}section{break-before:page}tr{break-inside:avoid}pre code{white-space:pre-wrap}}
+
+@supports selector(body:has(:target)){
+  #en{display:none}
+  body:has(#en:target,#en :target) #en{display:block}
+  body:has(#en:target,#en :target) #ru{display:none}
+}
+.bar .language{padding-inline:.4rem}
+</style></head><body><main><article lang="ru" id="ru"><header class="bar"><div><a class="logo" href="#start">esxDOS</a><a href="#contents">Оглавление</a><a class="language" href="#en" lang="en" hreflang="en">English</a></div></header><div class="reader"><section id="start" class="intro" data-peer="en-start"><p class="kicker">Справочник разработчика</p><h1 id="start-esxdos-на-zx-spectrum-справочник-разработчика" data-peer="en-start-esxdos-on-the-zx-spectrum-developer-guide">esxDOS на ZX Spectrum</h1>
+<p>Как из программы на Z80 открыть файл, прочитать каталог, получить длинное имя и передать управление загрузчику esxDOS. Основная исследованная версия — <strong>0.8.9</strong>. Там, где результат отличается на 0.8.5–0.8.8 или 0.8.0, версия указана отдельно.</p>
+<nav id="contents" aria-labelledby="toc-title" data-peer="en-contents"><h2 id="toc-title" data-peer="en-toc-title">Оглавление</h2><ul><li><a href="#api">Системные вызовы и регистры<small>Вызвать esxDOS из машинного кода, выбрать диск, обработать ошибку</small></a></li><li><a href="#start-первая-dot-команда">Первая dot-команда<small>Написать первую dot-команду и посмотреть ответ F_READDIR из BASIC</small></a></li><li><a href="#runtime">Вход в систему, память и запуск файлов<small>Разобраться, где исполняются dot-команда и NMI-обработчик, как вызвать загрузчик</small></a></li><li><a href="#vfat">От открытого каталога к разделу FAT и VFAT<small>Найти на карте длинное имя и открыть соответствующий файл</small></a></li><li><a href="#evidence">Прошивки, опыты и границы исследования<small>Проверить происхождение числа, адреса или вывода о версии</small></a></li></ul></nav><p>esxDOS состоит из прошивки интерфейса divIDE/divMMC и файлов на носителе. В поставке 0.8.9 есть ROM для соответствующего интерфейса, системные файлы в <code>/SYS</code>, команды в <code>/BIN</code> и пользовательские заметки в <code>DOCS</code>. Для воспроизведения опытов берите ROM, BIN и SYS из одной версии. Архивы распространяет <a href="https://www.esxdos.org/">проект esxDOS</a>.</p>
+<p>В справочнике описана часть системы, исследованная при разработке desxtop. Фактическое поведение установлено запуском программ, отдельные внутренние детали — чтением машинного кода. Общий контракт прозрачного возврата из NMI, все драйверы и полный набор системных вызовов остаются открытыми темами. Конкретные пределы указаны в <a href="#evidence">описании опытов</a>.</p>
+<h2 id="start-первая-dot-команда" data-peer="en-start-your-first-dot-command">Первая dot-команда</h2>
+<p><a href="#first-source">Исходный код FIRST</a></p><p><code>.first</code> находит первый обычный файл в корне текущего диска, пропуская подкаталоги и метку тома. Пример показывает полный цикл открытия, чтения и закрытия каталога. Текст имени и атрибут удобно смотреть из BASIC.</p>
+<ol type="1">
+<li>В каталоге <code>examples</code> выполните <code>sjasmplus --raw=FIRST first.asm</code>. Скопируйте полученный файл <strong>FIRST</strong> без расширения в <code>/BIN</code>.</li>
+<li>В 48 BASIC выполните <code>CLEAR 36863</code>, чтобы зарезервировать память начиная с <code>#9000</code>. Затем введите <code>.first</code>.</li>
+<li>После успешного возврата выполните <code>PRINT PEEK 36864</code>. Единица означает, что найден файл, ноль — что обычных файлов в корне нет. При единице <code>PEEK 36865</code> содержит атрибут, с адреса 36866 начинается короткое имя, за которым идёт нулевой байт. При сообщении об ошибке esxDOS результат не используйте.</li>
+</ol>
+<p>Например, для карты с каталогами и одним обычным файлом <code>PROBE.TXT</code> тест получил следующие байты начиная с <code>#9000</code>. Числа шестнадцатеричные.</p>
+<pre class="text"><code>01 20 50 52 4F 42 45 2E 54 58 54 00
+│  │  P  R  O  B  E  .  T  X  T  NUL
+│  └─ атрибут файла, установлен бит Archive
+└──── признак «найден», добавленный командой FIRST</code></pre>
+<p>Это результат самой команды FIRST. Системный вызов начинает запись с атрибута, без добавленного признака. <a href="#api-запись-каталога">Разбор F_READDIR</a></p>
+</section><section id="api" data-peer="en-api"><h2 id="api-системные-вызовы-и-регистры" data-peer="en-api-system-calls-and-registers">Системные вызовы и регистры</h2>
+<p>Числа с префиксом <code>#</code> шестнадцатеричные. Чтобы вызвать службу esxDOS, выполните <code>RST #08</code> и поместите <strong>один байт номера службы сразу после инструкции</strong>. Для открытия файла получаются два байта машинного кода <code>CF 9A</code>. В исследованных файловых вызовах сначала проверяйте Carry. При установленном флаге <code>A</code> содержит код ошибки. При сброшенном флаге смысл <code>A</code> зависит от операции. Например, после открытия это дескриптор, после чтения каталога ноль означает конец списка.</p>
+<p>Для файловых вызовов с адресом пути или буфера ниже используется обозначение <strong>P</strong>. В dot-команде адрес передают через <code>HL</code>, при внешнем вызове из обычной RAM используется <code>IX</code>. Один фрагмент для обоих случаев загружает <code>HL</code>, затем выполняет <code>PUSH HL / POP IX</code>. Этот способ проверен в загрузчике и ядре desxtop. Для вызовов с особыми аргументами, например <code>F_SEEK</code>, регистры указаны отдельно. Рабочие регистры, нужные после вызова, сохраняйте в вызывающем коде. Возвращаемые значения в таблицах относятся непосредственно к RST, у C-обёртки z88dk они могут быть переложены в другие регистры. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">Реализация макроса</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">Обёртка F_OPENDIR</a></p>
+<p><strong>Диск, устройство и дескриптор — три разных аргумента.</strong> Для пути <code>A='*'</code> выбирает текущий диск, а <code>A='$'</code> — системный. Например, с системного диска можно открыть <code>/BIN/SNAPLOAD</code>, даже если пользователь просматривает другой том. После успешного открытия сохраните полученный дескриптор из <code>A</code>. Для последующих <code>F_READ</code>, <code>F_WRITE</code> и <code>F_CLOSE</code> подставляйте его, а для чтения секторов используйте номер устройства из <code>F_FSTAT</code>.</p>
+<h3 id="api-файлы-и-каталоги" data-peer="en-api-files-and-directories">Файлы и каталоги</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Код</th>
+<th scope="col">Вызов</th>
+<th scope="col">Вход</th>
+<th scope="col">Успех и особенности</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#9A</code></td>
+<td data-label="Вызов">F_OPEN</td>
+<td data-label="Вход">A = диск, B = режим, P → путь с завершающим нулём</td>
+<td data-label="Успех и особенности">A = дескриптор файла</td>
+</tr>
+<tr class="even">
+<td><code>#9B</code></td>
+<td data-label="Вызов">F_CLOSE</td>
+<td data-label="Вход">A = дескриптор</td>
+<td data-label="Успех и особенности">Закрывает и файл, и каталог. У записи проверяйте также ошибку закрытия</td>
+</tr>
+<tr class="odd">
+<td><code>#9D</code></td>
+<td data-label="Вызов">F_READ</td>
+<td data-label="Вход">A = дескриптор, BC = запрошено байт, P → буфер</td>
+<td data-label="Успех и особенности">BC = фактически прочитано. При чтении заголовка отдельно сверяйте длину</td>
+</tr>
+<tr class="even">
+<td><code>#9E</code></td>
+<td data-label="Вызов">F_WRITE</td>
+<td data-label="Вход">A = дескриптор, BC = длина, P → данные</td>
+<td data-label="Успех и особенности">BC = фактически записано. Для полной записи требуется совпадение длин</td>
+</tr>
+<tr class="odd">
+<td><code>#9F</code></td>
+<td data-label="Вызов">F_SEEK</td>
+<td data-label="Вход">A = дескриптор, BCDE = смещение в байтах, L = режим</td>
+<td data-label="Успех и особенности">Для абсолютного смещения используйте L=0. В desxtop так читается заголовок TRD с позиции #08E0</td>
+</tr>
+<tr class="even">
+<td><code>#A1</code></td>
+<td data-label="Вызов">F_FSTAT</td>
+<td data-label="Вход">A = открытый дескриптор, P → буфер</td>
+<td data-label="Успех и особенности">В опыте с каталогом байты 0 и 1 содержат диск и устройство. Выделите память под всю структуру</td>
+</tr>
+<tr class="odd">
+<td><code>#A3</code></td>
+<td data-label="Вызов">F_OPENDIR</td>
+<td data-label="Вход">A = диск, B=0, P → путь</td>
+<td data-label="Успех и особенности">A = дескриптор каталога. B=0 выбирает обычную запись без дополнительного BASIC-заголовка</td>
+</tr>
+<tr class="even">
+<td><code>#A4</code></td>
+<td data-label="Вызов">F_READDIR</td>
+<td data-label="Вход">A = дескриптор каталога, P → буфер</td>
+<td data-label="Успех и особенности">При CF=0 различайте A=0 (конец) и A≠0 (получена запись)</td>
+</tr>
+<tr class="odd">
+<td><code>#A8</code></td>
+<td data-label="Вызов">F_GETCWD</td>
+<td data-label="Вход">A = диск, P → буфер</td>
+<td data-label="Успех и особенности">Текущий путь с завершающим нулём. Параметра длины у этого вызова нет</td>
+</tr>
+<tr class="even">
+<td><code>#A9</code></td>
+<td data-label="Вызов">F_CHDIR</td>
+<td data-label="Вход">A = диск, P → путь</td>
+<td data-label="Успех и особенности">Меняет текущий каталог. В проверенном варианте используются компоненты 8.3, в том числе <code>..</code></td>
+</tr>
+<tr class="odd">
+<td><code>#AA</code></td>
+<td data-label="Вызов">F_MKDIR</td>
+<td data-label="Вход">A = диск, P → путь</td>
+<td data-label="Успех и особенности">Создаёт каталог. У уже существующего каталога возможен ответ об ошибке</td>
+</tr>
+</tbody>
+</table>
+<p>Три использованных режима <code>F_OPEN</code> дают разные результаты для существующего файла. <code>B=#01</code> открывает его для чтения. <code>B=#0A</code> открывает для записи с созданием при отсутствии и сохраняет старую длину, если запись короче. <code>B=#0E</code> открывает для записи с созданием или усечением. Последнее существенно при повторной записи образа меньшего размера. В этих режимах путь передаётся как ASCIIZ, расширение и точка входят в строку. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/scl.inc">Примеры открытия и закрытия</a></p>
+<p>Если после ошибки чтения предстоит закрыть дескриптор, сохраните <code>AF</code> до <code>F_CLOSE</code>. Иначе результат закрытия затрёт исходную причину сбоя. В таблице символов примера Bob Fossil кодам <strong>5, 6, 9, 20</strong> (десятичным) соответствуют отсутствие файла или каталога, ошибка ввода-вывода, заполненный диск и отсутствие системной функции. Последнее значение наблюдалось при запросе версии на 0.8.5 и 0.8.6. Это лишь несколько кодов, встречающихся в описываемых сценариях.</p>
+<h3 id="api-запись-каталога" data-peer="en-api-directory-entry-layout">Запись каталога</h3>
+<p>Для <code>F_OPENDIR</code> с <code>B=0</code> в 0.8.9 байт <strong>+0</strong> — атрибуты FAT, с <strong>+1</strong> начинается имя 8.3 с точкой и нулём в конце. Бит 4 атрибута обозначает каталог, бит 3 — метку тома. Трактуйте первый байт как набор битов. Следующие за именем данные не входят в строку. Если нужны даты, размер или дополнительный BASIC-заголовок, их размещение для выбранного режима следует проверить отдельно.</p>
+<p>Комментарий к <code>F_READDIR</code> в z88dk перечисляет имя перед атрибутом. Для этих двух полей на прошивке 0.8.9 используйте наблюдаемый порядок. Его можно проверить на своей карте с помощью <a href="#start-первая-dot-команда">FIRST</a>. <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_readdir.asm">Комментарий z88dk</a></p>
+<h3 id="api-устройства-и-запуск" data-peer="en-api-devices-and-loaders">Устройства и запуск</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Код</th>
+<th scope="col">Назначение в исследованной последовательности</th>
+<th scope="col">Аргументы и результат</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#80</code></td>
+<td data-label="Назначение в исследованной последовательности">DISK_STATUS, операция VDISK для подключения образа</td>
+<td data-label="Аргументы и результат">В низком загрузчике A=#60, B=0, C='*', HL → короткое имя, DE → доступный для записи буфер. desxtop выделяет 32 байта. Проверить CF</td>
+</tr>
+<tr class="even">
+<td><code>#81</code></td>
+<td data-label="Назначение в исследованной последовательности">DISK_READ</td>
+<td data-label="Аргументы и результат">A = устройство, BC = старшее слово номера блока, DE = младшее, P → приёмник. На тестовых томах один блок равен 512 байтам</td>
+</tr>
+<tr class="odd">
+<td><code>#84</code></td>
+<td data-label="Назначение в исследованной последовательности">DISK_INFO</td>
+<td data-label="Аргументы и результат">A=0, P → список устройств. По описанию z88dk запись занимает 6 байт (устройство, флаги, размер в блоках), нулевой первый байт завершает список</td>
+</tr>
+<tr class="even">
+<td><code>#85</code></td>
+<td data-label="Назначение в исследованной последовательности">Отключение ранее подключённого образа в последовательности VDISK</td>
+<td data-label="Аргументы и результат">A=#60 в исследованном загрузчике. Это применение с конкретным устройством, другие варианты не проверялись</td>
+</tr>
+<tr class="odd">
+<td><code>#88</code></td>
+<td data-label="Назначение в исследованной последовательности">M_DOSVERSION, в исходниках desxtop ESX_VERSION</td>
+<td data-label="Аргументы и результат">На 0.8.7 получено HL=#0873. На 0.8.5/0.8.6 установлен CF, A=20. Начинайте с проверки CF</td>
+</tr>
+<tr class="even">
+<td><code>#8B</code></td>
+<td data-label="Назначение в исследованной последовательности">M_TAPEIN</td>
+<td data-label="Аргументы и результат">В низком загрузчике A='*', B=0, HL → имя TAP. Подключает образ для последующей загрузки</td>
+</tr>
+<tr class="odd">
+<td><code>#8F</code></td>
+<td data-label="Назначение в исследованной последовательности">M_EXECCMD</td>
+<td data-label="Аргументы и результат">Адрес ASCIIZ-команды, например <code>snapload BOOT.Z80</code>; проверенный вызов из основной RAM передаёт одинаковые HL и IX</td>
+</tr>
+<tr class="even">
+<td><code>#90</code></td>
+<td data-label="Назначение в исследованной последовательности">M_AUTOLOAD</td>
+<td data-label="Аргументы и результат">A=0 после подключения TAP, A=#FD после подключения виртуального диска. Успешная загрузка передаёт управление программе</td>
+</tr>
+</tbody>
+</table>
+<p>Названия функций в заголовочных файлах разных проектов могут различаться. Для вызова существенны номер, контекст входа, регистры и выбранный драйвер. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/launch.inc">Последовательность VDISK</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_disk_info.asm">DISK_INFO в z88dk</a></p>
+</section><section id="runtime" data-peer="en-runtime"><h2 id="runtime-вход-в-систему-память-и-запуск-файлов" data-peer="en-runtime-entry-points-memory-and-launching-files">Вход в систему, память и запуск файлов</h2>
+<h3 id="runtime-dot-команда-из-basic" data-peer="en-runtime-running-a-dot-command-from-basic">Dot-команда из BASIC</h3>
+<p>При вводе <code>.first</code> esxDOS загружает команду <code>FIRST</code> из <code>/BIN</code>. На исследованных версиях исполняемый образ dot-команды собирается с <code>ORG #2000</code>. У <a href="#first-source">примера</a> первый байт файла уже является инструкцией Z80. Программа сохраняет стек вызывающей стороны, закрывает каталог и выполняет <code>RET</code>. Ошибка системного вызова возвращается с установленным CF и кодом в A.</p>
+<p>Крупное приложение может разместить здесь небольшой загрузчик. В desxtop он открывает ядро на системном диске (<code>A='$'</code>), читает его в <code>#6000</code>, проверяет число байтов и передаёт управление. Адрес <code>#6000</code> выбрал автор приложения. Такой запуск перезаписывает RAM, которую могла использовать предыдущая программа. Для утилиты, которая должна вернуться в BASIC, подходят собственная память команды или явно зарезервированный буфер. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/dsx.asm">Dot-вход</a> · <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/wrapper.inc">Низкий загрузчик</a></p>
+<h3 id="runtime-nmi-на-spectrum-2" data-peer="en-runtime-nmi-on-the-spectrum-2">NMI на Spectrum +2</h3>
+<p>Аппаратная NMI входит в прошивку интерфейса. Исследованный обработчик на карте — <code>/SYS/NMI.SYS</code>. В 0.8.5–0.8.9 точка входа используемого файла — <strong>#2F00</strong>. На 0.8.0/divIDE отладчик поймал исполнение начала того же загруженного файла по <strong>#3000</strong>. Для программы с абсолютными адресами это существенная разница даже при одинаковом машинном коде первых инструкций.</p>
+<p>В раннем эксперименте на +2 указатель в <code>HL</code> при входе позволял читать контекст NMI. По смещению <strong>+27</strong> наблюдался тип машины. Для значения <strong>2</strong> байт по <strong>+30</strong> содержал состояние страничного регистра, подготовленное обработчиком. В опыте с исходным <code>#7FFD=#18</code> там уже лежало <code>#10</code>. Простейший обработчик с возвратом тоже оставлял <code>#10</code>. Эти два поля помогают разбирать трассу именно этой машины. Полная раскладка контекста и восстановление теневого экрана для всех режимов не установлены.</p>
+<h4 id="runtime-почему-важно-место-стека" data-peer="en-runtime-why-stack-placement-matters">Почему важно место стека</h4>
+<p>В ROM <strong>ESXMMC.BIN 0.8.9</strong> по адресу <code>#0008</code> лежит <code>JP #0998</code>. В начале обработчика видны <code>EX (SP),HL</code>, чтение байта по адресу возврата и увеличение адреса на единицу. Так прошивка получает номер службы и продолжает исполнение за ним. Дальше обработчик пишет в порт <code>#E3</code>. Записи в тот же порт видны и в диспетчере около <code>#0B4D</code>. Адреса относятся к этому бинарнику. Его SHA-256 приведён в <a href="#evidence">описании стенда</a>.</p>
+<p>В прототипе стек NMI-загрузчика около <code>#33xx</code> попадал в переключаемую память интерфейса. Симптомом был неверный путь при файловой операции, причём поведение менялось при сдвиге кода всего на два байта. Перенос SP в основную RAM, в испытанном загрузчике на <code>#BFF0</code>, позволил стабильно открывать каталог и читать настройки. Этим адресом может пользоваться приложение, которое владеет соответствующей областью RAM. У короткой команды с возвратом в BASIC другие требования к сохранению стека.</p>
+<h3 id="runtime-загрузка-образов" data-peer="en-runtime-loading-images">Загрузка образов</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Образ</th>
+<th scope="col">Проверенная последовательность</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TAP</td>
+<td>Вызвать <code>#8B</code> с B=0 для выбора файла на вход виртуальной ленты. При успехе разрешить прерывания и вызвать <code>#90</code> с A=0</td>
+</tr>
+<tr class="even">
+<td>TRD</td>
+<td>Освободить виртуальное устройство <code>#60</code> через <code>#85</code>, подключить SFN-путь через <code>#80</code>. После успешного подключения вызвать <code>#90</code> с A=#FD. В образе для этого сценария нужен загрузочный BASIC-файл <code>boot.B</code></td>
+</tr>
+<tr class="odd">
+<td>SCL на 0.8.9</td>
+<td>Та же последовательность VDISK, путь указывает непосредственно на SCL. Поддержка SCL указана и в README этого дистрибутива</td>
+</tr>
+<tr class="even">
+<td>SCL на 0.8.5–0.8.8</td>
+<td>Приложение может сначала записать временный TRD и подключить его штатным способом. Это преобразование выполняет desxtop, оно требует места и права записи на носитель</td>
+</tr>
+<tr class="odd">
+<td>SNA, Z80</td>
+<td>Из RAM вызвать <code>#8F</code> со строкой вида <code>snapload BOOT.Z80</code> и завершающим нулём. В проверенном сценарии в строку передаётся короткое имя из текущего каталога. Обработку формата выполняет штатная команда <code>/BIN/SNAPLOAD</code></td>
+</tr>
+</tbody>
+</table>
+<p>Перед AUTOLOAD в эксперименте с dot-входом потребовалось разрешить прерывания. При передаче управления загрузчику из NMI desxtop сначала устанавливает <code>IM 1</code> и <code>IY=#5C3A</code>, чтобы разрешённые прерывания попадали в подходящее для BASIC окружение. Эти действия относятся к передаче управления из программы, уже занявшей RAM прерванного кода. Для обычного <code>F_READ</code> подобная подготовка не требуется.</p>
+<p><strong>SNAPLOAD может заменить память самой dot-команды.</strong> В рабочем варианте короткая строка команды находится по <code>#5BD8</code>, вызывающий фрагмент перенесён в <code>#8000</code>, стек — в <code>#BFF0</code>. После <code>M_EXECCMD</code> код не пытается вернуться в старый низкий загрузчик. Для тестовых SNA/Z80 48K и 128K проверялось выполнение кода внутри снапшота, для 128K — также содержимое восьми банков. На сильно обрезанном Z80 наблюдался переход к ROM <code>#0038</code>. Планируя обработку ошибок, учитывайте, что повреждённый снапшот может не вернуть управление вызывающей программе.</p>
+<p><strong>Особенность 0.8.5.</strong> Вход в браузер через строку <code>.dsx</code> в редакторе BASIC и выбор TAP/TRD приводили к выполнению загрузчика. Искусственный вызов той же команды через <code>M_EXECCMD</code> из тестовой программы давал другой результат при последующем AUTOLOAD. При диагностике воспроизводите действительную точку входа. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/launch.inc">Код подключения</a> · <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/wrapper.inc">Передача управления SNAPLOAD</a></p>
+</section><section id="vfat" data-peer="en-vfat"><h2 id="vfat-от-открытого-каталога-к-разделу-fat-и-vfat" data-peer="en-vfat-from-a-directory-handle-to-fat-and-vfat">От открытого каталога к разделу FAT и VFAT</h2>
+<p>Штатный путь через <code>F_OPENDIR</code> и <code>F_READDIR</code> даёт короткие имена. Чтобы показать длинное имя из VFAT и затем открыть нужный файл, можно сочетать файловые вызовы esxDOS с чтением секторов того же тома. Вот проверенный путь для FAT16/FAT32 с секторами по 512 байт.</p>
+<ol type="1">
+<li>Получите текущий путь через <code>F_GETCWD</code>. Откройте его через <code>F_OPENDIR</code> на том же диске. Сохраните дескриптор.</li>
+<li>Вызовите <code>F_FSTAT</code> для этого дескриптора, передав полноценный буфер под структуру. В тесте на 0.8.9 первые два байта были <code>40 81</code> (hex). Первый идентифицирует логический диск, второй — блочное устройство раздела. Именно <strong>второй байт</strong> подставляйте в A для <code>DISK_READ</code>. Конкретное значение зависит от устройства.</li>
+<li>Прочитайте блок с <code>BC=0, DE=0</code>. На устройстве из того опыта он содержал загрузочный сектор тома с BPB. Поэтому все следующие LBA для этого устройства отсчитываются <strong>от начала раздела</strong>. Если прибавить смещение раздела по MBR ещё раз, чтение сместится. При работе с устройством целого диска начало координат может отличаться.</li>
+<li>По BPB определите начало FAT и области данных. Найдите каталог по компонентам короткого пути. На FAT16 корень находится в области фиксированного размера после таблиц FAT. На FAT32 начальный кластер корня задаётся полем BPB по смещению 44. Подкаталоги обоих типов могут занимать цепочку несмежных кластеров.</li>
+<li>При чтении имени обработайте записи VFAT и следующую короткую запись как одно целое. Для открытия через esxDOS сохраните <strong>фактически прочитанный псевдоним 8.3</strong>. Например, найденное по длинному имени совпадение передаётся в SNAPLOAD по его SFN. Угадать цифровой суффикс псевдонима по длинному имени нельзя.</li>
+</ol>
+<h4 id="vfat-расчёт-секторов" data-peer="en-vfat-calculating-sector-addresses">Расчёт секторов</h4>
+<p>Для проверенных томов число секторов для корня FAT16 вычисляется из количества 32-байтных записей в <code>RootEntCnt</code>. У FAT32 это поле равно нулю. Формулы ниже дают LBA на устройстве раздела. Многобайтные поля BPB записаны младшим байтом вперёд.</p>
+<pre class="text"><code>rootDirSectors = ceil(RootEntCnt * 32 / BytesPerSec)
+firstData      = RsvdSecCnt + NumFATs * FATSize + rootDirSectors
+firstSector(N) = firstData + (N - 2) * SecPerClus      для N &gt;= 2</code></pre>
+<p>Для <code>FATSize</code> берётся 16-битное поле со смещением 22 или, когда оно нулевое, 32-битное поле со смещением 36. Переход на следующий кластер берётся из FAT. В FAT32 используются младшие 28 бит значения, при отключённом зеркалировании учитывается номер активной FAT. Для защиты от ошибочной цепочки реализация проверяет границы тома и ограничивает число переходов числом кластеров. Эти вычисления выполняет прикладной код. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/vfat.inc">Чтение BPB и цепочек</a></p>
+<h4 id="vfat-сборка-длинного-имени" data-peer="en-vfat-assembling-a-long-filename">Сборка длинного имени</h4>
+<p>Каталог состоит из 32-байтных слотов. Значение первого байта <code>#00</code> завершает каталог, <code>#E5</code> помечает удалённый слот. У записи длинного имени байт атрибутов по смещению 11 равен <code>#0F</code>. Один такой слот содержит до 13 кодовых единиц UTF-16LE. В порядке чтения каталога сначала встречается фрагмент с флагом <code>#40</code> и номером последней части, затем номера убывают до 1. За цепочкой идёт короткая запись.</p>
+<p>Проверяйте номера частей и контрольную сумму, общую для цепочки и связанную с 11 байтами короткого имени <strong>в дисковом виде</strong>. При расчёте для каждого байта короткого имени поверните 8-битную сумму на один бит вправо, прибавьте байт и оставьте младшие 8 бит. Начальное значение — ноль. Сохраняйте ещё не завершённую цепочку при переходе через сектор или кластер. При повреждении цепочки показывайте SFN из короткой записи. Предел 255 относится к длине имени VFAT в кодовых единицах. Замена символов вне ASCII на <code>?</code> — отдельное решение для экрана desxtop.</p>
+<p>В опытах имя длиной 255 символов, переходы через границы секторов/кластеров и фрагментированные каталоги проверялись на FAT16 и FAT32. Диагностически полезно открыть выбранный файл и проверить его содержимое — правильное имя на экране само по себе ещё не проверяет соответствие короткому псевдониму. <a href="#evidence">Описание испытаний</a></p>
+</section><section id="evidence" data-peer="en-evidence"><h2 id="evidence-прошивки-опыты-и-границы-исследования" data-peer="en-evidence-firmware-experiments-and-scope">Прошивки, опыты и границы исследования</h2>
+<h3 id="evidence-как-читать-результаты" data-peer="en-evidence-reading-the-results">Как читать результаты</h3>
+<p><strong>Дизассемблирование</strong> устанавливает, какие инструкции лежат в определённом бинарнике. <strong>Опыт с прошивкой</strong> показывает, что произошло при данных входных условиях. <strong>Исходник приложения</strong> показывает одну рабочую последовательность вызовов. Разбор бинарников альтернативного браузера Bob Fossil помог найти точки входа, а описание интерфейса в z88dk дало гипотезы о регистрах. Окончательный порядок первых полей F_READDIR и выбор устройства для DISK_READ проверены на esxDOS.</p>
+<h3 id="evidence-идентификация-основной-сборки" data-peer="en-evidence-identifying-the-reference-build">Идентификация основной сборки</h3>
+<p>esxDOS 0.8.9, дистрибутив Papaya Dezign. Хеши рассчитаны заново для локальных файлов официальной поставки. К исходному дистрибутиву относятся также <code>README.TXT</code>, где указана нативная поддержка SCL, и <code>DOCS/SNAPLOAD.TXT</code>, где описана команда SNAPLOAD v0.3.13 для SNA и Z80. <a href="https://www.esxdos.org/">Поставки esxDOS</a></p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Файл</th>
+<th style="text-align: right;" scope="col">Байты</th>
+<th scope="col">SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ESXMMC.BIN</td>
+<td style="text-align: right;" data-label="Байты">8192</td>
+<td data-label="SHA-256"><code>89706de560d66432fe19ddb895e7cde49e252e932687dcb57fb92259a0259339</code></td>
+</tr>
+<tr class="even">
+<td>ESXIDE.BIN</td>
+<td style="text-align: right;" data-label="Байты">8192</td>
+<td data-label="SHA-256"><code>771d5f21de48a3e9969adef7708ddb9a2834ba8729c5f702e5c0bb6067ebaa57</code></td>
+</tr>
+<tr class="odd">
+<td>SYS/ESXDOS.SYS</td>
+<td style="text-align: right;" data-label="Байты">4090</td>
+<td data-label="SHA-256"><code>b4def007b51524844f528e756195de19ef5842da22398822787f12e0d4dcaa00</code></td>
+</tr>
+</tbody>
+</table>
+<p>У ESXMMC.BIN первые три байта с позиции <code>#0008</code> равны <code>C3 98 09</code>. По позиции <code>#0998</code> начало обработчика — <code>E3 32 FA 3D 7E 23 E3</code>. Эти две сигнатуры позволяют проверить, к какой ROM относятся пояснения о RST и стеке, до переноса наблюдений на другой интерфейс.</p>
+<h3 id="evidence-какие-опыты-стоят-за-таблицами" data-peer="en-evidence-experiments-behind-the-tables">Какие опыты стоят за таблицами</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Наблюдение</th>
+<th scope="col">Как воспроизвести</th>
+<th scope="col">Что служит проверкой</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Формат короткой записи</td>
+<td data-label="Как воспроизвести">На +2/divMMC с 0.8.9 запустить <a href="#start-первая-dot-команда">.first из BASIC</a>. На первой карте в корне помимо каталогов создать обычный PROBE.TXT с атрибутом Archive, на второй оставить только каталоги</td>
+<td data-label="Что служит проверкой">На первой карте результат начинается с <code>01 20 50 52 4F 42 45 2E 54 58 54 00</code>. На второй признак равен 0. Оба опыта выполнены при подготовке этого справочника в Fuse 1.6.0</td>
+</tr>
+<tr class="even">
+<td>Диск и устройство отличаются</td>
+<td data-label="Как воспроизвести">Открыть корень тестового FAT16-раздела. Получить F_FSTAT, прочитать DISK_READ нулевого блока устройства из байта +1</td>
+<td data-label="Что служит проверкой">В опыте первые байты stat равны <code>40 81</code>. Сектор начинается с <code>EB 3C 90</code>, по смещению 11 лежит <code>00 02</code> (512 байт). Это BPB тестового раздела</td>
+</tr>
+<tr class="odd">
+<td>Отсутствие запроса версии на старых сборках</td>
+<td data-label="Как воспроизвести">Выполнить <code>RST #08 / DB #88</code> и сохранить AF и HL до других вызовов</td>
+<td data-label="Что служит проверкой">На 0.8.5 и 0.8.6 получены AF=#1429, HL=0, то есть Carry установлен и A=20 (десятичное). На 0.8.7 получены AF=#0044, HL=#0873</td>
+</tr>
+<tr class="even">
+<td>Действительный запуск образа</td>
+<td data-label="Как воспроизвести">Вызвать приложение через NMI или редактор BASIC, выбрать подготовленный TAP/TRD/SCL с короткой контрольной программой</td>
+<td data-label="Что служит проверкой">Программа записывает 123 по адресу #7FFF. Таким образом проверяется передача управления, включая исполнение boot.B в дисковом образе</td>
+</tr>
+<tr class="odd">
+<td>Верхняя память снапшота</td>
+<td data-label="Как воспроизвести">Запустить контрольные 48K и 128K SNA/Z80 через SNAPLOAD</td>
+<td data-label="Что служит проверкой">Исполняется код из снапшота. В варианте 128K он проверяет содержимое восьми банков</td>
+</tr>
+<tr class="even">
+<td>Адрес старого NMI</td>
+<td data-label="Как воспроизвести">Включить 0.8.0/divIDE, поставить точку останова на #3000, вызвать NMI и сверить начало загруженного файла</td>
+<td data-label="Что служит проверкой">Сработала точка входа #3000. Совместимость с более новым обработчиком, собранным на #2F00, этим тестом исключена для данного бинарника</td>
+</tr>
+</tbody>
+</table>
+<h4 id="evidence-покрытие-по-версиям" data-peer="en-evidence-coverage-by-version">Покрытие по версиям</h4>
+<p>Стенд совместимости — Spectrum +2 в Fuse с ROM интерфейса и каталогами BIN/SYS соответствующей версии. В строках ниже указаны фактически проверенные сочетания. Колонка SCL описывает путь запуска, проверенный отдельной серией опытов после базовой матрицы.</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">esxDOS</th>
+<th scope="col">Интерфейсы базовых проверок</th>
+<th scope="col">SCL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.8.0</td>
+<td data-label="Интерфейсы базовых проверок">divIDE, частичный опыт</td>
+<td data-label="SCL">Проверялись dot-вход и адрес NMI. Общий тест загрузчиков не проводился</td>
+</tr>
+<tr class="even">
+<td>0.8.5</td>
+<td data-label="Интерфейсы базовых проверок">divIDE, divMMC</td>
+<td data-label="SCL">Преобразование в TRD, оба входа на обоих интерфейсах</td>
+</tr>
+<tr class="odd">
+<td>0.8.6</td>
+<td data-label="Интерфейсы базовых проверок">divIDE, divMMC</td>
+<td data-label="SCL">Преобразование в TRD, оба входа на обоих интерфейсах</td>
+</tr>
+<tr class="even">
+<td>0.8.7</td>
+<td data-label="Интерфейсы базовых проверок">divMMC</td>
+<td data-label="SCL">Преобразование в TRD, оба входа</td>
+</tr>
+<tr class="odd">
+<td>0.8.8</td>
+<td data-label="Интерфейсы базовых проверок">divMMC</td>
+<td data-label="SCL">Преобразование в TRD, оба входа</td>
+</tr>
+<tr class="even">
+<td>0.8.9</td>
+<td data-label="Интерфейсы базовых проверок">divIDE, divMMC</td>
+<td data-label="SCL">Прямая загрузка. На divMMC дополнительно проверены образы со 128 файлами и запуск при недоступном временном каталоге</td>
+</tr>
+</tbody>
+</table>
+<p>Сохранённые отчёты дают <strong>186 успешных сценариев</strong> базовой матрицы и <strong>45 отдельных проверок</strong> пути SCL. Среди последних есть ожидаемые отказы на повреждённые входные данные. Для ранних систем конвертер временного TRD принадлежит desxtop. Эти испытания подтверждают пригодность конкретного способа запуска на этих версиях. Они не измеряют совместимость всех функций esxDOS. Аппаратные измерения на реальном +2, MB-03+ и N-Go в эту матрицу не входят.</p>
+<h4 id="evidence-где-сверить-результаты" data-peer="en-evidence-where-to-check-the-results">Где сверить результаты</h4>
+<p>Реализация клиента доступна в <a href="https://github.com/kolnogorov/desxtop/tree/v0.1.0/src">исходниках desxtop v0.1.0</a>. Для независимого сравнения соглашений есть обёртки z88dk для <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_fstat.asm">F_FSTAT</a>, <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_readdir.asm">F_READDIR</a> и <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_disk_read.asm">DISK_READ</a>. У z88dk это ссылки на рабочую ветку. Поведение здесь привязано к идентифицированным выше прошивкам.</p>
+<p>В исследовательской копии desxtop сохранились следующие журналы. Пути указаны относительно её корня. Для сборки примера FIRST достаточно его исходника и sjasmplus.</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Материал</th>
+<th scope="col">Локальные файлы</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Свежие прогоны FIRST</td>
+<td><code>build/esxdos-guide/file/first.log</code>, <code>build/esxdos-guide/empty/first.log</code></td>
+</tr>
+<tr class="even">
+<td>Устройство, структура тома</td>
+<td><code>build/probe_raw.py</code>, <code>build/integration/raw-probe.log</code>, <code>build/vfat-tests/report.json</code></td>
+</tr>
+<tr class="odd">
+<td>Версии и вход NMI</td>
+<td><code>build/compatibility/{085,086,087}/version-probe.log</code>, <code>build/compatibility/080-ide/nmi-load-address.log</code></td>
+</tr>
+<tr class="even">
+<td>Основная матрица</td>
+<td><code>build/compatibility/*-full/report.json</code></td>
+</tr>
+<tr class="odd">
+<td>Виртуальный диск и SCL</td>
+<td><code>build/scl-legacy/*/report.json</code>, <code>build/scl-versions/report.json</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="evidence-что-ещё-предстоит-установить" data-peer="en-evidence-open-questions">Что ещё предстоит установить</h3>
+<ul>
+<li>Полную структуру NMI-контекста по типам машин, возвращаемые регистры и правила восстановления состояния, включая теневой экран.</li>
+<li>Хвост записи F_READDIR для каждого режима, сохранность регистров для каждого вызова и предельные размеры буферов путей.</li>
+<li>Остальные службы RST, внутреннее устройство FAT-драйвера, контракт драйверов и модулей KO, операции секторов на запись и поведение на физических конфигурациях.</li>
+</ul>
+<p>Для нового наблюдения запишите версию и хеш ROM, способ входа, регистры до и после вызова, Carry и байты изменившегося буфера. Если результат зависит от образа носителя, укажите, был ли это раздел или целый диск. Так следующую версию справочника можно расширять проверяемыми сведениями.</p>
+</section><section id="first-source" class="source" data-peer="en-first-source"><h2>Исходный код FIRST</h2><p><a href="#start-первая-dot-команда">Как собрать и запустить пример</a></p><pre><code>    ; .first: first regular file in the root of the current drive.
+    ; sjasmplus --raw=FIRST first.asm
+    ; Reserve the result area with CLEAR 36863 before running from BASIC.
+    ORG #2000
+result  EQU #9000       ; 0 = no file, 1 = found
+attr    EQU result+1
+namebuf EQU result+2    ; 13 bytes for an ASCIIZ 8.3 name
+
+    push ix
+    xor a
+    ld (result),a
+    ld (namebuf),a
+    ld hl,root
+    push hl
+    pop ix
+    ld a,'*'
+    ld b,0
+    rst #08
+    db #a3              ; F_OPENDIR
+    jr c,done
+    ld (handle),a
+next_entry:
+    ld a,(handle)
+    ld hl,entry
+    push hl
+    pop ix
+    rst #08
+    db #a4              ; F_READDIR
+    jr c,read_error
+    or a
+    jr z,close_dir
+    ld a,(entry)
+    and #18             ; skip subdirectories and volume labels
+    jr nz,next_entry
+    ld a,(entry)
+    ld (attr),a
+    ld hl,entry+1
+    ld de,namebuf
+copy_name:
+    ld a,(hl)
+    ld (de),a
+    inc hl
+    inc de
+    or a
+    jr nz,copy_name
+    ld a,1
+    ld (result),a
+close_dir:
+    ld a,(handle)
+    rst #08
+    db #9b              ; F_CLOSE also closes a directory
+done:
+    pop ix
+    ret                 ; CF and A from esxDOS on error
+read_error:
+    push af
+    ld a,(handle)
+    rst #08
+    db #9b
+    pop af              ; preserve the read error
+    jr done
+root:   db '/',0
+handle: db 0
+entry:  ds 64           ; B=0, short directory entry, no BASIC header
+</code></pre></section></div></article>
+<article lang="en" id="en"><header class="bar"><div><a class="logo" href="#en-start">esxDOS</a><a href="#en-contents">Contents</a><a class="language" href="#ru" lang="ru" hreflang="ru">Русский</a></div></header><div class="reader"><section id="en-start" class="intro" data-peer="start"><p class="kicker">Developer guide</p><h1 id="en-start-esxdos-on-the-zx-spectrum-developer-guide" data-peer="start-esxdos-на-zx-spectrum-справочник-разработчика">esxDOS on the ZX Spectrum</h1>
+<p>This guide covers how a Z80 program can open a file, read a directory, retrieve a long filename and hand control to an esxDOS loader. The main version examined was <strong>0.8.9</strong>. Differences observed on 0.8.5–0.8.8 and 0.8.0 are identified by version.</p>
+<nav id="en-contents" aria-labelledby="en-toc-title" data-peer="contents"><h2 id="en-toc-title" data-peer="toc-title">Contents</h2><ul><li><a href="#en-api">System calls and registers<small>Call esxDOS from machine code, select a drive or handle an error</small></a></li><li><a href="#en-start-your-first-dot-command">Your first dot command<small>Write a dot command and inspect the result of F_READDIR from BASIC</small></a></li><li><a href="#en-runtime">Entry points, memory and launching files<small>Find where dot commands and NMI handlers run, or invoke a loader</small></a></li><li><a href="#en-vfat">From a directory handle to FAT and VFAT<small>Read a long filename from the card and open the corresponding file</small></a></li><li><a href="#en-evidence">Firmware, experiments and scope<small>Trace an address, register value or version claim to its source</small></a></li></ul></nav><p>esxDOS consists of firmware for the divIDE or divMMC interface and files on the storage medium. The 0.8.9 distribution includes the ROM for each interface, system files in <code>/SYS</code>, commands in <code>/BIN</code>, and notes in <code>DOCS</code>. To reproduce the experiments, use the ROM, BIN and SYS files from the same release. The archives are available from the <a href="https://www.esxdos.org/">esxDOS project</a>.</p>
+<p>This guide documents the parts of esxDOS investigated while developing desxtop. Running programs established observable behaviour. Reading machine code explained some of the internals. The complete system call set, individual drivers and the requirements for resuming an interrupted program after NMI remain open areas of research. <a href="#en-evidence">Scope of the experiments</a></p>
+<h2 id="en-start-your-first-dot-command" data-peer="start-первая-dot-команда">Your first dot command</h2>
+<p><a href="#en-first-source">FIRST source code</a></p><p><code>.first</code> finds the first regular file in the root of the current drive, skipping subdirectories and the volume label. The example opens, reads and closes the directory. You can inspect the filename and attributes from BASIC.</p>
+<ol type="1">
+<li>In the <code>examples</code> directory, run <code>sjasmplus --raw=FIRST first.asm</code>. Copy the resulting <strong>FIRST</strong> file, without an extension, to <code>/BIN</code>.</li>
+<li>In 48 BASIC, enter <code>CLEAR 36863</code> to reserve memory from <code>#9000</code> upwards. Then enter <code>.first</code>.</li>
+<li>After the command returns successfully, enter <code>PRINT PEEK 36864</code>. A value of 1 means a file was found. A value of 0 means the root contains no regular files. When the value is 1, <code>PEEK 36865</code> holds the attributes and the short filename starts at address 36866, followed by a zero byte. If esxDOS reports an error, discard the result.</li>
+</ol>
+<p>On a test card containing directories and one regular file named <code>PROBE.TXT</code>, the result at <code>#9000</code> was as follows. The byte values are hexadecimal.</p>
+<pre class="text"><code>01 20 50 52 4F 42 45 2E 54 58 54 00
+│  │  P  R  O  B  E  .  T  X  T  NUL
+│  └─ file attributes, Archive bit set
+└──── “found” flag added by FIRST</code></pre>
+<p>FIRST adds the leading flag to its own output. The entry returned by the system call begins with the attribute byte. <a href="#en-api-directory-entry-layout">F_READDIR entry layout</a></p>
+</section><section id="en-api" data-peer="api"><h2 id="en-api-system-calls-and-registers" data-peer="api-системные-вызовы-и-регистры">System calls and registers</h2>
+<p>A <code>#</code> prefix denotes hexadecimal. To invoke an esxDOS service, execute <code>RST #08</code> and place the <strong>one-byte service number immediately after the instruction</strong>. Opening a file, for example, takes the two machine-code bytes <code>CF 9A</code>. For the file calls described here, check Carry first. If set, <code>A</code> holds the error code. If clear, the meaning of <code>A</code> depends on the call. Opening a file returns a handle. Reading a directory returns zero at the end of the listing.</p>
+<p>In the tables, <strong>P</strong> denotes a pointer to a path or buffer. A dot command passes the pointer in <code>HL</code>. An external call from main RAM uses <code>IX</code>. To use the same code in both contexts, load <code>HL</code>, then execute <code>PUSH HL / POP IX</code>. This was tested in the desxtop loader and core. Calls with a different argument convention, such as <code>F_SEEK</code>, list the registers explicitly. Save any working registers that the caller will need afterwards. The tables give the register values returned by RST itself. A z88dk C wrapper may move them to other registers. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/esxdos.inc">desxtop macro</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_opendir.asm">F_OPENDIR wrapper</a></p>
+<p><strong>Drive, device and handle identify different things.</strong> For a path, <code>A='*'</code> selects the current drive and <code>A='$'</code> selects the system drive. This lets you open <code>/BIN/SNAPLOAD</code> on the system drive even while the user is browsing another volume. After opening a file, save the handle returned in <code>A</code>. Pass that handle back to <code>F_READ</code>, <code>F_WRITE</code> and <code>F_CLOSE</code>. For sector reads, use the device number obtained from <code>F_FSTAT</code>.</p>
+<h3 id="en-api-files-and-directories" data-peer="api-файлы-и-каталоги">Files and directories</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Code</th>
+<th scope="col">Call</th>
+<th scope="col">Input</th>
+<th scope="col">Result and notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#9A</code></td>
+<td data-label="Call">F_OPEN</td>
+<td data-label="Input">A = drive, B = mode, P → NUL-terminated path</td>
+<td data-label="Result and notes">A = file handle</td>
+</tr>
+<tr class="even">
+<td><code>#9B</code></td>
+<td data-label="Call">F_CLOSE</td>
+<td data-label="Input">A = handle</td>
+<td data-label="Result and notes">Closes a file or directory. After writing, also check whether the close succeeded</td>
+</tr>
+<tr class="odd">
+<td><code>#9D</code></td>
+<td data-label="Call">F_READ</td>
+<td data-label="Input">A = handle, BC = bytes requested, P → buffer</td>
+<td data-label="Result and notes">BC = bytes actually read. When reading a header, check the length separately</td>
+</tr>
+<tr class="even">
+<td><code>#9E</code></td>
+<td data-label="Call">F_WRITE</td>
+<td data-label="Input">A = handle, BC = length, P → data</td>
+<td data-label="Result and notes">BC = bytes actually written. Compare it with the requested length</td>
+</tr>
+<tr class="odd">
+<td><code>#9F</code></td>
+<td data-label="Call">F_SEEK</td>
+<td data-label="Input">A = handle, BCDE = byte offset, L = mode</td>
+<td data-label="Result and notes">L=0 selects an absolute offset. desxtop uses it to read the TRD header at #08E0</td>
+</tr>
+<tr class="even">
+<td><code>#A1</code></td>
+<td data-label="Call">F_FSTAT</td>
+<td data-label="Input">A = open handle, P → buffer</td>
+<td data-label="Result and notes">For the directory tested, bytes 0 and 1 held the drive and device. Allocate room for the whole structure</td>
+</tr>
+<tr class="odd">
+<td><code>#A3</code></td>
+<td data-label="Call">F_OPENDIR</td>
+<td data-label="Input">A = drive, B=0, P → path</td>
+<td data-label="Result and notes">A = directory handle. B=0 selects an ordinary entry without the optional BASIC header</td>
+</tr>
+<tr class="even">
+<td><code>#A4</code></td>
+<td data-label="Call">F_READDIR</td>
+<td data-label="Input">A = directory handle, P → buffer</td>
+<td data-label="Result and notes">With CF=0, A=0 means end of directory. A nonzero value means an entry was returned</td>
+</tr>
+<tr class="odd">
+<td><code>#A8</code></td>
+<td data-label="Call">F_GETCWD</td>
+<td data-label="Input">A = drive, P → buffer</td>
+<td data-label="Result and notes">Returns the NUL-terminated current path. The call takes no buffer length</td>
+</tr>
+<tr class="even">
+<td><code>#A9</code></td>
+<td data-label="Call">F_CHDIR</td>
+<td data-label="Input">A = drive, P → path</td>
+<td data-label="Result and notes">Changes the current directory. The tested implementation uses short path components, including <code>..</code></td>
+</tr>
+<tr class="odd">
+<td><code>#AA</code></td>
+<td data-label="Call">F_MKDIR</td>
+<td data-label="Input">A = drive, P → path</td>
+<td data-label="Result and notes">Creates a directory. An existing directory may cause an error</td>
+</tr>
+</tbody>
+</table>
+<p>Three <code>F_OPEN</code> modes were used. <code>B=#01</code> opens an existing file for reading. <code>B=#0A</code> opens a file for writing and creates it if necessary. Writing fewer bytes than an existing file contains leaves its original length intact. <code>B=#0E</code> creates a file or truncates an existing one before writing. This matters when replacing a disk image with a smaller one. In these modes the path is an ASCIIZ string, including the dot and extension. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/scl.inc">Open and close examples</a></p>
+<p>If a failed read is followed by <code>F_CLOSE</code>, save <code>AF</code> before closing the handle so you can report the original error. Bob Fossil’s example assigns decimal codes <strong>5, 6, 9 and 20</strong> to a missing file or directory, an I/O error, a full drive and an unavailable system call, respectively. Code 20 was observed when querying the version on 0.8.5 and 0.8.6. These are selected codes relevant to the examples.</p>
+<h3 id="en-api-directory-entry-layout" data-peer="api-запись-каталога">Directory entry layout</h3>
+<p>With <code>F_OPENDIR</code> and <code>B=0</code> on 0.8.9, byte <strong>+0</strong> contains FAT attributes. The 8.3 name, including the dot and terminated by a zero byte, starts at <strong>+1</strong>. Attribute bit 4 denotes a directory, bit 3 a volume label. Test individual bits. Data following the terminating zero is outside the name. If you also need dates, file size or the optional BASIC header, verify their layout for the mode you use.</p>
+<p>The z88dk comment for <code>F_READDIR</code> lists the name before the attributes. The order observed on 0.8.9 is attributes first, name second. Run <a href="#en-start-your-first-dot-command">FIRST</a> to inspect the bytes on your own card. <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_readdir.asm">z88dk comment</a></p>
+<h3 id="en-api-devices-and-loaders" data-peer="api-устройства-и-запуск">Devices and loaders</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Code</th>
+<th scope="col">Use in the tested sequence</th>
+<th scope="col">Arguments and result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#80</code></td>
+<td data-label="Use in the tested sequence">DISK_STATUS, VDISK operation to mount an image</td>
+<td data-label="Arguments and result">In the low-memory loader, A=#60, B=0, C='*', HL → short filename, DE → writable buffer. desxtop reserves 32 bytes. Check CF</td>
+</tr>
+<tr class="even">
+<td><code>#81</code></td>
+<td data-label="Use in the tested sequence">DISK_READ</td>
+<td data-label="Arguments and result">A = device, BC = high word of block number, DE = low word, P → destination. A block on the test volumes was 512 bytes</td>
+</tr>
+<tr class="odd">
+<td><code>#84</code></td>
+<td data-label="Use in the tested sequence">DISK_INFO</td>
+<td data-label="Arguments and result">A=0, P → device list. z88dk describes a six-byte record containing the device, flags and size in blocks. A zero first byte ends the list</td>
+</tr>
+<tr class="even">
+<td><code>#85</code></td>
+<td data-label="Use in the tested sequence">Eject the previously mounted image in the VDISK sequence</td>
+<td data-label="Arguments and result">The tested loader sets A=#60. Tests covered this particular device</td>
+</tr>
+<tr class="odd">
+<td><code>#88</code></td>
+<td data-label="Use in the tested sequence">M_DOSVERSION, named ESX_VERSION in desxtop</td>
+<td data-label="Arguments and result">0.8.7 returned HL=#0873. On 0.8.5 and 0.8.6, CF was set and A=20. Check CF first</td>
+</tr>
+<tr class="even">
+<td><code>#8B</code></td>
+<td data-label="Use in the tested sequence">M_TAPEIN</td>
+<td data-label="Arguments and result">In the low-memory loader, A='*', B=0, HL → TAP filename. Attaches the image for subsequent loading</td>
+</tr>
+<tr class="odd">
+<td><code>#8F</code></td>
+<td data-label="Use in the tested sequence">M_EXECCMD</td>
+<td data-label="Arguments and result">Pass the address of an ASCIIZ command, for example <code>snapload BOOT.Z80</code>. The tested call from main RAM sets HL and IX to the same address</td>
+</tr>
+<tr class="even">
+<td><code>#90</code></td>
+<td data-label="Use in the tested sequence">M_AUTOLOAD</td>
+<td data-label="Arguments and result">A=0 after attaching a TAP, A=#FD after mounting a virtual disk. A successful load transfers control to the program</td>
+</tr>
+</tbody>
+</table>
+<p>Header files may give a service different names. Identify it by its number, calling context, registers and selected driver. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/launch.inc">VDISK sequence</a> · <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_disk_info.asm">z88dk DISK_INFO</a></p>
+</section><section id="en-runtime" data-peer="runtime"><h2 id="en-runtime-entry-points-memory-and-launching-files" data-peer="runtime-вход-в-систему-память-и-запуск-файлов">Entry points, memory and launching files</h2>
+<h3 id="en-runtime-running-a-dot-command-from-basic" data-peer="runtime-dot-команда-из-basic">Running a dot command from BASIC</h3>
+<p>When you enter <code>.first</code>, esxDOS loads <code>FIRST</code> from <code>/BIN</code>. On the versions examined, the dot command is assembled at <code>ORG #2000</code>. The first byte of the <a href="#en-first-source">example file</a> is a Z80 instruction. The example uses the caller’s stack, closes the directory and executes <code>RET</code>. If a system call fails, it returns with CF set and the error code in A.</p>
+<p>A larger application can place a small loader here. The desxtop loader opens the core on the system drive (<code>A='$'</code>), reads it into <code>#6000</code>, checks the byte count and transfers control. The application chose <code>#6000</code>. Loading the core there overwrites RAM that the preceding program may have used. A utility that returns to BASIC can use its own command memory or an explicitly reserved buffer. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/dsx.asm">Dot entry point</a> · <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/wrapper.inc">Low-memory loader</a></p>
+<h3 id="en-runtime-nmi-on-the-spectrum-2" data-peer="runtime-nmi-на-spectrum-2">NMI on the Spectrum +2</h3>
+<p>A hardware NMI enters the interface firmware. The handler examined on the card was <code>/SYS/NMI.SYS</code>. Its entry address on 0.8.5–0.8.9 was <strong>#2F00</strong>. On 0.8.0 with divIDE, a debugger caught execution at the beginning of the same file at <strong>#3000</strong>. Moving a program that uses absolute addresses changes its behaviour even when its opening instructions are identical.</p>
+<p>In an early +2 experiment, <code>HL</code> on entry pointed to the NMI context. Offset <strong>+27</strong> held the machine type. For type <strong>2</strong>, the byte at <strong>+30</strong> held the paging state supplied by the handler. With <code>#7FFD=#18</code> before NMI, this field already contained <code>#10</code>. A minimal handler that simply returned also left <code>#10</code>. These offsets can help interpret a trace on this machine. The full context layout and shadow-screen restoration across all modes remain unverified.</p>
+<h4 id="en-runtime-why-stack-placement-matters" data-peer="runtime-почему-важно-место-стека">Why stack placement matters</h4>
+<p>In <strong>ESXMMC.BIN 0.8.9</strong>, address <code>#0008</code> holds <code>JP #0998</code>. At the start of the handler, <code>EX (SP),HL</code> is followed by a read from the return address and an increment of that address. This is how the firmware obtains the service number and resumes after it. The handler then writes to port <code>#E3</code>. The dispatcher around <code>#0B4D</code> also writes to that port. The addresses apply to the binary identified by its <a href="#en-evidence">SHA-256 hash</a>.</p>
+<p>The prototype NMI loader placed its stack around <code>#33xx</code>, in the interface’s bank-switched memory. A file operation received an incorrect path, and moving the code by just two bytes changed the symptom. Moving SP to main RAM at <code>#BFF0</code> in the tested loader allowed it to open the directory and read settings reliably. That address is suitable when the application owns the corresponding RAM. A short command that returns to BASIC must also preserve the caller’s stack.</p>
+<h3 id="en-runtime-loading-images" data-peer="runtime-загрузка-образов">Loading images</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Image</th>
+<th scope="col">Tested sequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TAP</td>
+<td>Call <code>#8B</code> with B=0 to select the file as virtual tape input. On success, enable interrupts and call <code>#90</code> with A=0</td>
+</tr>
+<tr class="even">
+<td>TRD</td>
+<td>Release virtual device <code>#60</code> with <code>#85</code> and mount the short filename with <code>#80</code>. Once mounted, call <code>#90</code> with A=#FD. This boot path requires a BASIC file named <code>boot.B</code> inside the image</td>
+</tr>
+<tr class="odd">
+<td>SCL on 0.8.9</td>
+<td>Use the same VDISK sequence, passing the SCL path directly. The distribution README also lists SCL support</td>
+</tr>
+<tr class="even">
+<td>SCL on 0.8.5–0.8.8</td>
+<td>The application can first write a temporary TRD and mount that through the standard mechanism. desxtop performs the conversion, which requires free space and write access to the medium</td>
+</tr>
+<tr class="odd">
+<td>SNA, Z80</td>
+<td>From main RAM, call <code>#8F</code> with a zero-terminated string such as <code>snapload BOOT.Z80</code>. The tested sequence uses the short filename in the current directory. The supplied <code>/BIN/SNAPLOAD</code> command handles the snapshot format</td>
+</tr>
+</tbody>
+</table>
+<p>In the dot-entry experiment, interrupts had to be enabled before AUTOLOAD. When handing off from NMI, desxtop first sets <code>IM 1</code> and <code>IY=#5C3A</code> so interrupts run in a suitable BASIC environment. This sequence applies to a loader that has already taken over the interrupted program’s RAM. An ordinary <code>F_READ</code> requires no such setup.</p>
+<p><strong>SNAPLOAD can overwrite the dot command itself.</strong> In the working implementation, the short command string is at <code>#5BD8</code>, the calling code has been moved to <code>#8000</code>, and the stack is at <code>#BFF0</code>. The code after <code>M_EXECCMD</code> avoids returning to the former low-memory loader. The 48K and 128K SNA/Z80 tests verified execution of code inside the snapshot. The 128K tests also verified the contents of all eight banks. A severely truncated Z80 transferred control to ROM address <code>#0038</code>. Error handling must account for a damaged snapshot never returning to its caller.</p>
+<p><strong>A 0.8.5 entry-point difference.</strong> Entering <code>.dsx</code> in the BASIC editor and selecting a TAP or TRD ran the loader. Invoking the same command artificially through <code>M_EXECCMD</code> from a test program produced a different result in the subsequent AUTOLOAD. Reproduce the actual entry path when investigating a failure. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/launch.inc">Mount sequence</a> · <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/wrapper.inc">SNAPLOAD handoff</a></p>
+</section><section id="en-vfat" data-peer="vfat"><h2 id="en-vfat-from-a-directory-handle-to-fat-and-vfat" data-peer="vfat-от-открытого-каталога-к-разделу-fat-и-vfat">From a directory handle to FAT and VFAT</h2>
+<p><code>F_OPENDIR</code> and <code>F_READDIR</code> return short filenames in the mode examined here. To display a VFAT long filename and then open the corresponding file, an application can combine esxDOS file calls with sector reads from the same volume. The following procedure was tested on FAT16 and FAT32 volumes with 512-byte sectors.</p>
+<ol type="1">
+<li>Get the current path with <code>F_GETCWD</code>. Open it on the same drive with <code>F_OPENDIR</code>. Keep the handle.</li>
+<li>Call <code>F_FSTAT</code> on that handle, providing room for the entire structure. On 0.8.9 the first two bytes in the experiment were <code>40 81</code> in hexadecimal. The first identifies the logical drive, the second the partition’s block device. Pass the <strong>second byte</strong> in A to <code>DISK_READ</code>. Its value depends on the device.</li>
+<li>Read the block at <code>BC=0, DE=0</code>. On the device in this experiment, it contained the volume boot sector and its BIOS Parameter Block (BPB). Subsequent LBAs on this device are therefore <strong>relative to the start of the partition</strong>. Adding the MBR partition offset again would shift the read to the wrong sector. A whole-disk device may use a different origin.</li>
+<li>Use the BPB to locate the FAT and data area. Follow the short path components to the directory. FAT16 has a fixed-size root directory after the FATs. On FAT32 the BPB field at offset 44 gives the root directory’s starting cluster. On either filesystem, a subdirectory may span a chain of noncontiguous clusters.</li>
+<li>Treat the VFAT slots and the following short entry as a unit. Save <strong>the actual 8.3 alias read from the directory</strong> for use with esxDOS. For example, after a long-name search finds a match, pass its short filename (SFN) to SNAPLOAD. The long name alone does not determine the alias’s numeric suffix.</li>
+</ol>
+<h4 id="en-vfat-calculating-sector-addresses" data-peer="vfat-расчёт-секторов">Calculating sector addresses</h4>
+<p>On the volumes tested, the FAT16 root size in sectors follows from the count of 32-byte entries in <code>RootEntCnt</code>. FAT32 sets this field to zero. The formulas give LBAs on the partition device. Multibyte BPB fields are little-endian.</p>
+<pre class="text"><code>rootDirSectors = ceil(RootEntCnt * 32 / BytesPerSec)
+firstData      = RsvdSecCnt + NumFATs * FATSize + rootDirSectors
+firstSector(N) = firstData + (N - 2) * SecPerClus      for N &gt;= 2</code></pre>
+<p>For <code>FATSize</code>, read the 16-bit field at offset 22 or, if zero, the 32-bit field at offset 36. Look up the next cluster in the FAT. FAT32 uses the low 28 bits of each entry. When mirroring is disabled, use the active FAT number. To handle malformed chains, the implementation checks the volume bounds and limits the number of hops to the cluster count. These calculations are performed by the application. <a href="https://github.com/kolnogorov/desxtop/blob/v0.1.0/src/vfat.inc">BPB and chain traversal code</a></p>
+<h4 id="en-vfat-assembling-a-long-filename" data-peer="vfat-сборка-длинного-имени">Assembling a long filename</h4>
+<p>A directory consists of 32-byte slots. A first byte of <code>#00</code> marks the end of the directory, and <code>#E5</code> marks a deleted slot. A long-name entry has attribute <code>#0F</code> at offset 11. Each slot contains up to 13 UTF-16LE code units. In directory order, the first slot encountered carries flag <code>#40</code> and the ordinal of the last part. The ordinals then decrease to 1. The short entry follows.</p>
+<p>Validate the ordinals and the checksum shared by the slots. Compute it from the 11 bytes of the short name <strong>as stored on disk</strong>. Start at zero. For each byte, rotate the eight-bit sum right by one bit, add the byte, and keep the low eight bits. Preserve the partial long name when reading across a sector or cluster boundary. If the chain is invalid, display the SFN from the short entry. The 255-unit VFAT limit counts code units. desxtop separately chooses to display non-ASCII characters as <code>?</code>.</p>
+<p>The FAT16 and FAT32 experiments covered a 255-character name, sector and cluster boundaries, and fragmented directories. To verify the mapping to the short alias, open the selected file and check its contents as well as the name displayed on screen. <a href="#en-evidence">Experiments</a></p>
+</section><section id="en-evidence" data-peer="evidence"><h2 id="en-evidence-firmware-experiments-and-scope" data-peer="evidence-прошивки-опыты-и-границы-исследования">Firmware, experiments and scope</h2>
+<h3 id="en-evidence-reading-the-results" data-peer="evidence-как-читать-результаты">Reading the results</h3>
+<p><strong>Disassembly</strong> identifies the instructions in a particular binary. <strong>A firmware experiment</strong> records what happened with particular inputs. <strong>Application source</strong> shows a working call sequence. Examining Bob Fossil’s alternative browser helped locate entry points. The z88dk interface descriptions suggested which registers to examine. The order of the first F_READDIR fields and the choice of device for DISK_READ were verified on esxDOS.</p>
+<h3 id="en-evidence-identifying-the-reference-build" data-peer="evidence-идентификация-основной-сборки">Identifying the reference build</h3>
+<p>The reference distribution is Papaya Dezign’s esxDOS 0.8.9. The hashes below were recalculated from local copies of the files in the official distribution. Its <code>README.TXT</code> lists native SCL support. Its <code>DOCS/SNAPLOAD.TXT</code> describes SNAPLOAD v0.3.13 for SNA and Z80 snapshots. <a href="https://www.esxdos.org/">esxDOS distributions</a></p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">File</th>
+<th style="text-align: right;" scope="col">Bytes</th>
+<th scope="col">SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ESXMMC.BIN</td>
+<td style="text-align: right;" data-label="Bytes">8192</td>
+<td data-label="SHA-256"><code>89706de560d66432fe19ddb895e7cde49e252e932687dcb57fb92259a0259339</code></td>
+</tr>
+<tr class="even">
+<td>ESXIDE.BIN</td>
+<td style="text-align: right;" data-label="Bytes">8192</td>
+<td data-label="SHA-256"><code>771d5f21de48a3e9969adef7708ddb9a2834ba8729c5f702e5c0bb6067ebaa57</code></td>
+</tr>
+<tr class="odd">
+<td>SYS/ESXDOS.SYS</td>
+<td style="text-align: right;" data-label="Bytes">4090</td>
+<td data-label="SHA-256"><code>b4def007b51524844f528e756195de19ef5842da22398822787f12e0d4dcaa00</code></td>
+</tr>
+</tbody>
+</table>
+<p>In ESXMMC.BIN the three bytes at <code>#0008</code> are <code>C3 98 09</code>. The handler at <code>#0998</code> starts with <code>E3 32 FA 3D 7E 23 E3</code>. Use these signatures to identify the ROM discussed in the RST and stack example before applying the observations to a different interface.</p>
+<h3 id="en-evidence-experiments-behind-the-tables" data-peer="evidence-какие-опыты-стоят-за-таблицами">Experiments behind the tables</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Observation</th>
+<th scope="col">How to reproduce it</th>
+<th scope="col">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Short directory entry layout</td>
+<td data-label="How to reproduce it">On a +2 with divMMC and 0.8.9, run <a href="#en-start-your-first-dot-command">.first from BASIC</a>. On one card, put a regular file named PROBE.TXT with the Archive bit set alongside the directories in the root. On a second card, leave only directories there</td>
+<td data-label="What to check">The result on the first card starts with <code>01 20 50 52 4F 42 45 2E 54 58 54 00</code>. The second returns a zero “found” flag. Both cases were run in Fuse 1.6.0 when preparing this guide</td>
+</tr>
+<tr class="even">
+<td>Drive and device differ</td>
+<td data-label="How to reproduce it">Open the root of the test FAT16 partition. Call F_FSTAT, then DISK_READ for block zero of the device in byte +1</td>
+<td data-label="What to check">The first two stat bytes were <code>40 81</code>. The sector began with <code>EB 3C 90</code>, and offset 11 held <code>00 02</code> (512 bytes) in the test partition’s BPB</td>
+</tr>
+<tr class="odd">
+<td>Version query unavailable on early builds</td>
+<td data-label="How to reproduce it">Execute <code>RST #08 / DB #88</code> and save AF and HL before any other call</td>
+<td data-label="What to check">0.8.5 and 0.8.6 returned AF=#1429 and HL=0, with Carry set and A=20 decimal. 0.8.7 returned AF=#0044 and HL=#0873</td>
+</tr>
+<tr class="even">
+<td>Execution after launching an image</td>
+<td data-label="How to reproduce it">Open the application through NMI or the BASIC editor and select a prepared TAP, TRD or SCL with a short test program</td>
+<td data-label="What to check">The program writes 123 to #7FFF. On a disk image this verifies control passing all the way to boot.B</td>
+</tr>
+<tr class="odd">
+<td>Snapshot memory banks</td>
+<td data-label="How to reproduce it">Launch test 48K and 128K SNA/Z80 files through SNAPLOAD</td>
+<td data-label="What to check">Code inside the snapshot runs. The 128K version checks the contents of all eight banks</td>
+</tr>
+<tr class="even">
+<td>Early NMI entry address</td>
+<td data-label="How to reproduce it">Boot 0.8.0 with divIDE, set a breakpoint at #3000, trigger NMI and check the first bytes of the loaded file</td>
+<td data-label="What to check">Execution stopped at #3000. The later handler binary assembled for #2F00 is incompatible with that entry address</td>
+</tr>
+</tbody>
+</table>
+<h4 id="en-evidence-coverage-by-version" data-peer="evidence-покрытие-по-версиям">Coverage by version</h4>
+<p>The compatibility tests used a Spectrum +2 in Fuse with the interface ROM and BIN/SYS directories from the corresponding esxDOS release. The table lists the combinations exercised. The SCL column describes a separate set of tests run after the baseline matrix.</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">esxDOS</th>
+<th scope="col">Interfaces in baseline tests</th>
+<th scope="col">SCL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.8.0</td>
+<td data-label="Interfaces in baseline tests">divIDE, partial test</td>
+<td data-label="SCL">Dot entry and the NMI address were examined. The full loader suite was not run</td>
+</tr>
+<tr class="even">
+<td>0.8.5</td>
+<td data-label="Interfaces in baseline tests">divIDE, divMMC</td>
+<td data-label="SCL">Conversion to TRD through both entry points on both interfaces</td>
+</tr>
+<tr class="odd">
+<td>0.8.6</td>
+<td data-label="Interfaces in baseline tests">divIDE, divMMC</td>
+<td data-label="SCL">Conversion to TRD through both entry points on both interfaces</td>
+</tr>
+<tr class="even">
+<td>0.8.7</td>
+<td data-label="Interfaces in baseline tests">divMMC</td>
+<td data-label="SCL">Conversion to TRD through both entry points</td>
+</tr>
+<tr class="odd">
+<td>0.8.8</td>
+<td data-label="Interfaces in baseline tests">divMMC</td>
+<td data-label="SCL">Conversion to TRD through both entry points</td>
+</tr>
+<tr class="even">
+<td>0.8.9</td>
+<td data-label="Interfaces in baseline tests">divIDE, divMMC</td>
+<td data-label="SCL">Direct loading. Additional divMMC tests covered 128-file images and launching with an inaccessible temporary directory</td>
+</tr>
+</tbody>
+</table>
+<p>The saved reports record <strong>186 passing baseline scenarios</strong> and <strong>45 separate SCL checks</strong>, including expected failures on damaged input. On early versions, desxtop supplies the temporary TRD converter. The results establish these launch procedures on the listed configurations. Coverage of other esxDOS functions and physical +2, MB-03+ and N-Go hardware falls outside this matrix.</p>
+<h4 id="en-evidence-where-to-check-the-results" data-peer="evidence-где-сверить-результаты">Where to check the results</h4>
+<p>The client implementation is in the <a href="https://github.com/kolnogorov/desxtop/tree/v0.1.0/src">desxtop v0.1.0 source</a>. For an independent description of register conventions, see the z88dk wrappers for <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_fstat.asm">F_FSTAT</a>, <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_f_readdir.asm">F_READDIR</a> and <a href="https://raw.githubusercontent.com/z88dk/z88dk/master/libsrc/target/zx/esxdos/z80/asm_esxdos_disk_read.asm">DISK_READ</a>. The z88dk links point to its development branch. The observations here refer to the specific firmware identified above.</p>
+<p>The following logs were kept in the desxtop research checkout. Paths are relative to its root. Building FIRST requires only its assembly source and sjasmplus.</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">Subject</th>
+<th scope="col">Local files</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FIRST runs for this guide</td>
+<td><code>build/esxdos-guide/file/first.log</code>, <code>build/esxdos-guide/empty/first.log</code></td>
+</tr>
+<tr class="even">
+<td>Device and volume layout</td>
+<td><code>build/probe_raw.py</code>, <code>build/integration/raw-probe.log</code>, <code>build/vfat-tests/report.json</code></td>
+</tr>
+<tr class="odd">
+<td>Versions and NMI entry</td>
+<td><code>build/compatibility/{085,086,087}/version-probe.log</code>, <code>build/compatibility/080-ide/nmi-load-address.log</code></td>
+</tr>
+<tr class="even">
+<td>Baseline matrix</td>
+<td><code>build/compatibility/*-full/report.json</code></td>
+</tr>
+<tr class="odd">
+<td>Virtual disks and SCL</td>
+<td><code>build/scl-legacy/*/report.json</code>, <code>build/scl-versions/report.json</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="en-evidence-open-questions" data-peer="evidence-что-ещё-предстоит-установить">Open questions</h3>
+<ul>
+<li>The full NMI context layout by machine type, register values on return and state restoration, including the shadow screen.</li>
+<li>The trailing fields of F_READDIR records in each mode, which registers each call preserves, and path buffer size limits.</li>
+<li>The remaining RST services, FAT driver internals, the driver and KO module interfaces, sector writes and behaviour on physical hardware.</li>
+</ul>
+<p>When recording a new observation, include the ROM version and hash, the entry path, registers before and after the call, the Carry flag, and any changed buffer bytes. If the result depends on the disk image, record whether the device represents a partition or a whole disk. This gives other developers enough information to check the result.</p>
+</section><section id="en-first-source" class="source" data-peer="first-source"><h2>FIRST source code</h2><p><a href="#en-start-your-first-dot-command">Build and run the example</a></p><pre><code>    ; .first: first regular file in the root of the current drive.
+    ; sjasmplus --raw=FIRST first.asm
+    ; Reserve the result area with CLEAR 36863 before running from BASIC.
+    ORG #2000
+result  EQU #9000       ; 0 = no file, 1 = found
+attr    EQU result+1
+namebuf EQU result+2    ; 13 bytes for an ASCIIZ 8.3 name
+
+    push ix
+    xor a
+    ld (result),a
+    ld (namebuf),a
+    ld hl,root
+    push hl
+    pop ix
+    ld a,'*'
+    ld b,0
+    rst #08
+    db #a3              ; F_OPENDIR
+    jr c,done
+    ld (handle),a
+next_entry:
+    ld a,(handle)
+    ld hl,entry
+    push hl
+    pop ix
+    rst #08
+    db #a4              ; F_READDIR
+    jr c,read_error
+    or a
+    jr z,close_dir
+    ld a,(entry)
+    and #18             ; skip subdirectories and volume labels
+    jr nz,next_entry
+    ld a,(entry)
+    ld (attr),a
+    ld hl,entry+1
+    ld de,namebuf
+copy_name:
+    ld a,(hl)
+    ld (de),a
+    inc hl
+    inc de
+    or a
+    jr nz,copy_name
+    ld a,1
+    ld (result),a
+close_dir:
+    ld a,(handle)
+    rst #08
+    db #9b              ; F_CLOSE also closes a directory
+done:
+    pop ix
+    ret                 ; CF and A from esxDOS on error
+read_error:
+    push af
+    ld a,(handle)
+    rst #08
+    db #9b
+    pop af              ; preserve the read error
+    jr done
+root:   db '/',0
+handle: db 0
+entry:  ds 64           ; B=0, short directory entry, no BASIC header
+</code></pre></section></div></article></main><script>
+function selectedEdition() {
+  return /^#en(?:-|$)/.test(location.hash) ? 'en' : 'ru';
+}
+function updateLanguage() {
+  const language = selectedEdition();
+  document.documentElement.lang = language;
+  document.title = language === 'en' ? 'esxDOS on the ZX Spectrum — Developer guide' : 'esxDOS на ZX Spectrum — справочник разработчика';
+}
+for (const link of document.querySelectorAll('.language')) {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const article = link.closest('article');
+    const top = link.closest('header').getBoundingClientRect().bottom + 24;
+    let target = article.querySelector('section');
+    for (const section of article.querySelectorAll('[data-peer]')) {
+      if (section.getBoundingClientRect().top > top) break;
+      target = section;
+    }
+    link.hash = target.dataset.peer;
+  });
+}
+updateLanguage();
+window.addEventListener('hashchange', updateLanguage);
+</script></body></html>
